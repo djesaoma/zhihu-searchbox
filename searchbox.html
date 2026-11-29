@@ -68,14 +68,15 @@
       object-fit: contain;
       pointer-events: none;
     }
-    /* Idle sway: a gentle bob on the canvas itself (transform only, so the
-       source frame never changes and the greeting->idle seam stays clean). */
-    @keyframes idle-sway {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-3px); }
+    /* Idle breathing: a gentle scale on the canvas itself (transform only, so
+       the source frame never changes and the greeting->idle seam stays clean).
+       No vertical movement — the up-down bob read as floating. */
+    @keyframes idle-breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
     }
     .mascot[data-state="idle"] canvas {
-      animation: idle-sway 3.6s ease-in-out infinite;
+      animation: idle-breathe 4s ease-in-out infinite;
     }
     .search-form {
       position: relative;
