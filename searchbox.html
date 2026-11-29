@@ -68,6 +68,15 @@
       object-fit: contain;
       pointer-events: none;
     }
+    /* Idle sway: a gentle bob on the canvas itself (transform only, so the
+       source frame never changes and the greeting->idle seam stays clean). */
+    @keyframes idle-sway {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .mascot[data-state="idle"] canvas {
+      animation: idle-sway 3.6s ease-in-out infinite;
+    }
     .search-form {
       position: relative;
       width: 100%;
