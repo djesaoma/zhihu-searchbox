@@ -425,7 +425,9 @@
       transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out), transform 120ms var(--ease-out);
     }
     .settings-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-    .settings-btn:hover { color: var(--ink); background: var(--chip-surface); }
+    @media (hover: hover) and (pointer: fine) {
+      .settings-btn:hover { color: var(--ink); background: var(--chip-surface); }
+    }
     .settings-btn:active, .accent-option:active, .suggestion-chip:active, .feedback-button:active, .send-mini:active { transform: scale(.97); }
     .settings-btn:focus-visible, .accent-option:focus-visible, .suggestion-chip:focus-visible, .feedback-button:focus-visible, .text-action:focus-visible, .send-mini:focus-visible {
       outline: 2px solid var(--focus-ring);
@@ -461,7 +463,10 @@
       cursor: pointer;
       transition: background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
     }
-    .accent-option:hover, .accent-option[aria-pressed="true"] { background: var(--chip-surface); }
+    .accent-option[aria-pressed="true"] { background: var(--chip-surface); }
+    @media (hover: hover) and (pointer: fine) {
+      .accent-option:hover { background: var(--chip-surface); }
+    }
     .accent-option[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--accent-link); font-weight: 700; }
     .accent-swatch { flex: none; width: 16px; height: 16px; border: 1px solid rgba(var(--ink-rgb), .14); border-radius: 50%; }
     .swatch-blue { background: var(--swatch-blue); }
@@ -477,9 +482,14 @@
     .search-box { background: var(--search-surface); }
     .search-box:focus-within { border-color: var(--focus-ring); box-shadow: 0 5px 18px var(--shadow); }
     .receipt { color: var(--receipt-color); }
+    .fill-hint { position: absolute; top: calc(100% + 11px); left: 4px; width: calc(100% - 8px); margin: 0; color: var(--accent-link); font-size: 13px; line-height: 1.5; opacity: 0; visibility: hidden; transition: opacity 160ms var(--ease-out), visibility 160ms; }
+    .fill-hint:not([hidden]) { opacity: 1; visibility: visible; }
     .toast { background: var(--toast-bg); color: var(--toast-ink); }
     .search-group { gap: 12px; padding-top: 24px; }
     main { padding-top: calc(92px + env(safe-area-inset-top)); }
+    @media (max-width: 640px) {
+      .slogan { position: relative; top: clamp(-128px, -14vh, -72px); }
+    }
     .slogan {
       min-height: 30px;
       margin: 0 0 2px;
@@ -529,7 +539,6 @@
       transform: rotate(45deg);
     }
     .mascot { z-index: 2; }
-    .mascot-static { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; opacity: 0; pointer-events: none; }
     .search-form { max-width: 720px; }
     .search-box {
       display: flex;
@@ -573,7 +582,9 @@
       -webkit-tap-highlight-color: transparent;
       transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 120ms var(--ease-out);
     }
-    .suggestion-chip:hover, .related-chip:hover { border-color: var(--accent-link); background: var(--surface-soft); }
+    @media (hover: hover) and (pointer: fine) {
+      .suggestion-chip:hover, .related-chip:hover { border-color: var(--accent-link); background: var(--surface-soft); }
+    }
     .send-mini { display: none; }
     .results {
       width: min(100%, 1080px);
@@ -584,8 +595,9 @@
       transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
     }
     .results.is-visible { opacity: 1; transform: translateY(0); }
-    .results-heading { margin: 0 0 20px; }
+    .results-heading { margin: 0 0 20px; scroll-margin-top: calc(150px + env(safe-area-inset-top)); }
     .results-question { margin: 0; color: var(--ink); font-size: clamp(20px, 2.4vw, 26px); font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+    .results-note { margin: 7px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .results-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 8px; color: var(--muted); font-size: 14px; line-height: 1.5; }
     .example-tag { display: inline-flex; align-items: center; min-height: 22px; padding: 2px 8px; border-radius: 999px; background: rgba(var(--accent-rgb), .12); color: var(--accent-link); font-size: 12px; font-weight: 600; }
     .results-loading { display: flex; align-items: center; gap: 8px; margin: 9px 0 0; color: var(--muted); font-size: 14px; }
@@ -639,8 +651,10 @@
     .feedback-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .feedback-button { min-height: 44px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 999px; background: var(--accent); color: var(--on-accent); font: 550 14px/1 var(--font-sans); cursor: pointer; transition: transform 120ms var(--ease-out), background-color 140ms var(--ease-out); }
     .feedback-button.secondary { border-color: var(--border); background: var(--card-surface); color: var(--ink); }
-    .feedback-button:hover { background: var(--accent-hover); }
-    .feedback-button.secondary:hover { background: var(--chip-surface); }
+    @media (hover: hover) and (pointer: fine) {
+      .feedback-button:hover { background: var(--accent-hover); }
+      .feedback-button.secondary:hover { background: var(--chip-surface); }
+    }
     .feedback-note { margin: 10px 0 0; color: var(--muted); font-size: 13px; }
     .not-solved-options { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; }
     .text-action { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; border: 0; background: transparent; color: var(--accent-link); font: 550 14px/1.4 var(--font-sans); text-decoration: none; cursor: pointer; }
@@ -681,14 +695,25 @@
       border-radius: 10px;
       cursor: default;
       pointer-events: auto;
-      transition: transform 280ms var(--ease-out);
+      transition: transform 760ms var(--ease-in-out);
       transform-origin: 0 0;
     }
-    body[data-view="results"] .mascot canvas { transition: opacity 120ms var(--ease-out); }
-    body[data-view="results"] .mascot[data-static-ready="true"] canvas { opacity: 0; }
-    body[data-view="results"] .mascot-static { opacity: 1; }
-    body[data-view="results"] .mascot[data-static-failed="true"] canvas { opacity: 1; }
-    body[data-view="results"] .mascot[data-static-failed="true"] .mascot-static { display: none; }
+    body[data-view="results"][data-search-phase="searching"] .mascot,
+    body[data-view="results"][data-search-phase="found"] .mascot {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 16px;
+      z-index: 11;
+      border-radius: 24px;
+      transition: none;
+      transform: none;
+    }
+    body[data-view="results"][data-search-phase="handoff"] .results,
+    body[data-view="results"][data-search-phase="ready"] .results { margin-top: 136px; }
+    body[data-view="results"] .mascot canvas { transition: none; }
     body[data-view="results"] .search-form {
       position: fixed;
       top: calc(env(safe-area-inset-top) + 60px);
@@ -728,7 +753,9 @@
     body[data-view="results"] .send-mini svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
     body[data-view="results"] .send-mini svg { pointer-events: none; }
     body[data-view="results"] .send-mini.is-pressed { transform: scale(.96); }
-    body[data-view="results"] .send-mini:hover { background: var(--accent-hover); }
+    @media (hover: hover) and (pointer: fine) {
+      body[data-view="results"] .send-mini:hover { background: var(--accent-hover); }
+    }
     body[data-view="results"] .receipt { display: none; }
     body[data-view="results"] .results { display: block; }
     .results[hidden] { display: none; }
@@ -757,8 +784,13 @@
       body[data-view="results"] .topbar { padding-bottom: 0; }
       body[data-view="results"] .topbar-inner { min-height: 44px; }
       body[data-view="results"] .mascot { top: calc(env(safe-area-inset-top) + 63px); left: 23px; width: 38px; height: 38px; }
+      body[data-view="results"][data-search-phase="searching"] .mascot,
+      body[data-view="results"][data-search-phase="found"] .mascot { width: 120px; height: 120px; margin-bottom: 16px; }
+      body[data-view="results"] .fill-hint { position: fixed; top: calc(env(safe-area-inset-top) + 114px); left: 16px; z-index: 9; width: calc(100vw - 32px); text-align: center; }
       body[data-view="results"] .speech-bubble:not([hidden]) { top: calc(env(safe-area-inset-top) + 113px); max-width: calc(100vw - 32px); }
       body[data-view="results"] .search-form { top: calc(env(safe-area-inset-top) + 58px); left: 16px; width: calc(100vw - 32px); }
+      body[data-view="results"][data-search-phase="handoff"] .results,
+      body[data-view="results"][data-search-phase="ready"] .results { margin-top: 136px; }
       body[data-view="results"] .search-box { min-height: 50px; padding: 3px 5px 3px 51px; border-radius: 15px; }
       body[data-view="results"] .question { min-height: 42px; max-height: 42px; padding-block: 9px; font-size: 14px; }
       body[data-view="results"] .send-mini { width: 42px; height: 42px; }
@@ -771,6 +803,7 @@
       .zhihu-search-link { margin-left: -8px; }
       .viewpoints-desktop { display: none; }
       .viewpoints-mobile { display: block; margin-top: 14px; padding: 0 15px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-soft); }
+      .results-note { margin-top: 6px; }
       .viewpoints-mobile summary { display: flex; align-items: center; min-height: 48px; color: var(--ink); font-size: 15px; font-weight: 650; cursor: pointer; list-style: none; }
       .viewpoints-mobile summary::-webkit-details-marker { display: none; }
       .viewpoints-mobile summary::after { width: 8px; height: 8px; margin-left: auto; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); content: ""; transform: rotate(45deg) translateY(-2px); }
@@ -785,13 +818,19 @@
     @media (min-width: 641px) {
       .speech-bubble { margin-bottom: 2px; }
     }
+    @media (min-width: 641px) {
+      body[data-view="results"][data-search-phase="searching"] .mascot,
+      body[data-view="results"][data-search-phase="found"] .mascot { width: 140px; height: 140px; }
+      body[data-view="results"][data-search-phase="handoff"] .results,
+      body[data-view="results"][data-search-phase="ready"] .results { margin-top: 156px; }
+    }
     @media (prefers-color-scheme: dark) {
       .login-btn { border: 1px solid rgba(243, 244, 246, .22); }
       :root[data-accent="ink"] .send, :root[data-accent="ink"] .feedback-button:not(.secondary), :root[data-accent="ink"] .send-mini { border: 1px solid rgba(243, 244, 246, .42); }
     }
     @media (prefers-reduced-motion: reduce) {
       .slogan-cursor { animation: none; }
-      .slogan, .speech-bubble, .suggestions, .results, .results-content, .search-form, .mascot, .mascot canvas, .mascot-static, .settings-btn, .send-mini, .send, .suggestion-chip, .related-chip, .feedback-button, .accent-option, .receipt, .toast {
+      .slogan, .speech-bubble, .suggestions, .results, .results-content, .search-form, .mascot, .mascot canvas, .settings-btn, .send-mini, .send, .suggestion-chip, .related-chip, .feedback-button, .accent-option, .receipt, .fill-hint, .toast {
         transition-duration: 120ms !important;
       }
       body[data-view="results"] .search-form, body[data-view="results"] .mascot { transition: none !important; }
@@ -809,7 +848,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="#" aria-label="探问首页">探问 <span>· AI 知识探索</span></a>
+      <a class="brand" href="#" aria-label="探问首页" id="brandHome">探问 <span>· AI 知识探索</span></a>
       <div class="auth" id="auth">
         <div class="settings-wrap">
           <button class="settings-btn" id="settingsBtn" type="button" aria-label="设置强调色" aria-haspopup="true" aria-expanded="false" aria-controls="settingsPanel">
@@ -848,6 +887,7 @@
         </div>
         <button class="send" type="submit">开始探索</button>
         <p class="receipt" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p class="fill-hint" id="fillHint" role="status" aria-live="polite" hidden>已填入，按开始探索继续</p>
       </form>
       <div class="suggestions" aria-label="试试这样问">
         <p class="suggestions-label">试试这样问</p>
@@ -860,9 +900,10 @@
     </div>
     <section class="results" id="results" aria-label="搜索结果" hidden>
       <header class="results-heading">
-        <h2 class="results-question" id="resultsQuestion"></h2>
+        <h2 class="results-question" id="resultsQuestion" tabindex="-1"></h2>
+        <p class="results-note">演示数据，不代表实时知乎检索</p>
         <div class="results-meta" id="resultsMeta" hidden>
-          <span>找到 3 个相关回答</span><span class="example-tag">示例结果</span>
+          <span id="resultsCount">找到 3 个相关回答</span><span class="example-tag">示例结果</span>
         </div>
         <p class="results-loading" id="resultsLoading" role="status" aria-live="polite"><span class="loading-dot" aria-hidden="true"></span><span id="loadingText">正在整理示例结果…</span></p>
       </header>
@@ -883,7 +924,7 @@
             <div class="viewpoint-items"></div>
           </aside>
         </div>
-        <details class="viewpoints-mobile" id="viewpointsMobile">
+        <details class="viewpoints-mobile" id="viewpointsMobile" open>
           <summary>不同观点</summary>
           <div class="viewpoint-items"></div>
         </details>
@@ -945,9 +986,11 @@
     let bridgeTo = null;
     let pendingSearch = false;
     let pendingGreeting = false;
-    let resultRemaining = null;
+    let searchResolved = false;
+    let searchFailedState = false;
     let foundRemaining = 0;
     let readyToPutAway = false;
+    const FOUND_HOLD_MS = 420;
     let lastTick = null;
     let lastPaint = 0;
     let previousPaint = 0;
@@ -1071,18 +1114,16 @@
       const elapsed = lastTick === null ? 0 : Math.min(now - lastTick, 100);
       lastTick = now;
       if (!document.hidden && mode !== 'loading') {
-        // Search time begins only once typing is actually displayed.
-        if (mode === 'using' && resultRemaining !== null) {
-          resultRemaining -= elapsed;
-          if (resultRemaining <= 0) {
-            resultRemaining = null;
-            pendingSearch = false;
-            bulb = 'yellow';
-            foundRemaining = 8000;
-            setMode('found');
-            receipt.textContent = '找到了 3 个相关回答';
-            paint(); // Same body frame, bulb colour alone changes.
-          }
+        // The search decides when it is done; the animation only follows that signal.
+        if (mode === 'using' && searchResolved) {
+          searchResolved = false;
+          pendingSearch = false;
+          searchFailedState = false;
+          bulb = 'yellow';
+          foundRemaining = FOUND_HOLD_MS;
+          setMode('found');
+          receipt.textContent = '找到了 3 个相关回答';
+          paint(); // Same body frame, bulb colour alone changes.
         } else if (mode === 'found') {
           foundRemaining -= elapsed;
           if (foundRemaining <= 0) readyToPutAway = true;
@@ -1099,11 +1140,12 @@
       lastTick = null;
       previousPaint = performance.now();
     });
-    function beginSearch() {
+    function searchStart() {
       pendingSearch = true;
       pendingGreeting = false;
+      searchResolved = false;
+      searchFailedState = false;
       readyToPutAway = false;
-      resultRemaining = 2450;
       foundRemaining = 0;
       if (mode === 'found' || mode === 'using') {
         bulb = 'grey';
@@ -1114,6 +1156,30 @@
         setMode('takeout'); // Reverse from the current frame, never jump to sitting.
       }
     }
+    function searchFound() {
+      if (!pendingSearch && !['takeout', 'using'].includes(mode)) return;
+      searchResolved = true;
+      searchFailedState = false;
+      if (mode === 'using') paint();
+    }
+    function searchFailed() {
+      if (!pendingSearch && !['takeout', 'using', 'found'].includes(mode)) return;
+      searchResolved = false;
+      searchFailedState = true;
+      pendingSearch = false;
+      readyToPutAway = true;
+      bulb = 'none';
+      receipt.textContent = '这次没找到，换个问法试试';
+      receipt.classList.add('is-visible');
+      if (mode === 'found') setMode('putaway');
+      paint();
+    }
+    function beginSearch() {
+      searchStart();
+    }
+    window.searchStart = searchStart;
+    window.searchFound = searchFound;
+    window.searchFailed = searchFailed;
     mascot.addEventListener('click', () => {
       // A greeting cannot replace a seated body. Finish the closed cycle first.
       pendingGreeting = true;
@@ -1181,7 +1247,8 @@
       if (mode === 'found') {
         pendingSearch = false;
         readyToPutAway = false;
-        resultRemaining = null;
+        searchResolved = false;
+        searchFailedState = false;
         bulb = 'grey';
         setMode('using');
         paint();
@@ -1230,6 +1297,7 @@
       const v17SloganText = document.querySelector('#sloganText');
       const v17SloganCursor = document.querySelector('#sloganCursor');
       const v17SendMini = document.querySelector('#sendMini');
+      const v17FillHint = document.querySelector('#fillHint');
       const v17SettingsButton = document.querySelector('#settingsBtn');
       const v17SettingsPanel = document.querySelector('#settingsPanel');
       const v17ReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1275,10 +1343,29 @@
           related: ['猫呼噜时为什么会踩奶？', '怎样判断猫是不是在紧张？', '猫的哪些变化需要看兽医？']
         }
       };
+      const v17UnknownSet = {
+        summary: '演示暂未接入该问题。这里展示的是通用占位内容，实际检索会在接入数据源后替换为相关回答。',
+        answers: [
+          { initial: '示', author: '演示回答占位', avatar: 'sage', likes: '—', preview: '这是与具体问题无关的示例回答，用来展示结果卡片的结构。', extra: '接入真实检索后，这里会显示与问题相关的回答摘要和来源。' },
+          { initial: '例', author: '示例内容占位', avatar: 'sky', likes: '—', preview: '当前问题还没有对应的演示数据，暂不对它的答案作出判断。', extra: '你可以换一个示例问题，或等待真实数据源接入。' },
+          { initial: '答', author: '待接入来源', avatar: 'sand', likes: '—', preview: '演示状态不会把其他问题的内容伪装成当前问题的答案。', extra: '这个位置会在未来展示经过检索和整理的内容。' }
+        ],
+        viewpoints: [
+          { stance: '暂未接入问题数据', quote: '“当前只展示通用占位内容。”', answer: 1 },
+          { stance: '等待真实检索来源', quote: '“接入后再比较与问题相关的不同观点。”', answer: 2 }
+        ],
+        related: ['怎样判断一个答案是否可靠？', '如何比较不同来源的观点？', '什么是高质量的检索结果？']
+      };
       let v17SearchActive = false;
       let v17BubbleTimer = 0;
       let v17ResultsTimer = 0;
-      let v17StaticImage = null;
+      let v17HandoffTimer = 0;
+      let v17MockTimer = 0;
+      let v17TimeoutTimer = 0;
+      let v17FillHintTimer = 0;
+      let v17SearchToken = 0;
+      let v17FoundStarted = false;
+      let v17HandoffStarted = false;
       let v17MiniPointer = null;
 
       function v17SetBubble(text) {
@@ -1293,21 +1380,15 @@
       function v17ObserveMascotState() {
         const state = v17Mascot.dataset.state || '';
         if (document.body.dataset.view === 'results' && v17SearchActive) {
-          if (state === 'found') {
-            v17SetBubble('找到了！');
-            window.clearTimeout(v17BubbleTimer);
-            v17BubbleTimer = window.setTimeout(() => v17SetBubble(''), 1500);
-            v17ResultsLoading.hidden = true;
-            v17ResultsMeta.hidden = false;
-            v17ResultsContent.hidden = false;
-            requestAnimationFrame(() => v17ResultsContent.classList.add('is-ready'));
-            v17SearchActive = false;
+          if (state === 'found' && !v17FoundStarted) {
+            v17OnSearchFound();
             return;
           }
           window.clearTimeout(v17BubbleTimer);
-          v17SetBubble('正在为你翻山……');
+          v17SetBubble(v17FoundStarted ? '找到了！' : '正在为你翻山……');
           return;
         }
+        if (document.body.dataset.view === 'results' && document.body.dataset.searchPhase === 'failed') return;
         if (document.body.dataset.view === 'results') {
           v17SetBubble('');
           return;
@@ -1393,8 +1474,10 @@
         return card;
       }
       function v17RenderResults(query) {
-        const match = v17MockSets[query] || v17MockSets['城市树荫能让地面降温多少？'];
+        const match = v17MockSets[query] || v17UnknownSet;
+        const isKnown = Boolean(v17MockSets[query]);
         v17ResultsQuestion.textContent = query;
+        document.querySelector('#resultsCount').textContent = isKnown ? '找到 3 个相关回答' : '演示暂未接入该问题';
         document.querySelector('#aiSummary').textContent = match.summary;
         const list = document.querySelector('#answerList');
         list.replaceChildren(...match.answers.map((item, index) => v17RenderAnswer(item, index, query)));
@@ -1412,70 +1495,134 @@
           related.append(chip);
         }
       }
+      function v17ShowFillHint() {
+        window.clearTimeout(v17FillHintTimer);
+        v17FillHint.hidden = false;
+        v17FillHintTimer = window.setTimeout(() => { v17FillHint.hidden = true; }, 3200);
+      }
       function v17FillQuestion(text) {
         v17Question.value = text;
         if (typeof resizeQuestion === 'function') resizeQuestion();
+        v17Question.focus();
+        v17ShowFillHint();
+        if (document.body.dataset.view !== 'results' && !v17SearchActive) {
+          v17SetBubble('已填入，想改就改');
+          window.clearTimeout(v17BubbleTimer);
+          v17BubbleTimer = window.setTimeout(() => { if (document.body.dataset.view !== 'results' && !v17SearchActive) v17SetBubble('想问什么？'); }, 2600);
+        }
       }
       document.querySelectorAll('.suggestion-chip').forEach(chip => {
         chip.addEventListener('click', () => v17FillQuestion(chip.textContent));
       });
 
-      function v17SnapshotMascot() {
-        if (v17StaticImage) return;
-        const canvas = v17Mascot.querySelector('canvas');
-        if (!canvas || !v17Mascot.dataset.paint) {
-          v17Mascot.dataset.staticFailed = 'true';
-          return;
-        }
-        try {
-          const image = document.createElement('img');
-          image.className = 'mascot-static';
-          image.alt = '';
-          image.setAttribute('aria-hidden', 'true');
-          image.src = canvas.toDataURL('image/png');
-          v17Mascot.append(image);
-          v17Mascot.dataset.staticReady = 'true';
-          v17StaticImage = image;
-        } catch (_) {
-          v17Mascot.dataset.staticFailed = 'true';
-        }
-      }
       function v17CollapseToResults() {
-        if (v17ReducedMotion.matches || document.body.dataset.view === 'results') {
-          document.body.dataset.view = 'results';
+        const alreadyResults = document.body.dataset.view === 'results';
+        const firstForm = alreadyResults || v17ReducedMotion.matches ? null : v17Form.getBoundingClientRect();
+        document.body.dataset.view = 'results';
+        document.body.dataset.searchPhase = 'searching';
+        v17Results.hidden = false;
+        v17Mascot.style.transform = 'none';
+        v17Mascot.style.transition = 'none';
+        if (v17ReducedMotion.matches) {
+          document.body.dataset.searchPhase = 'ready';
           v17Results.classList.add('is-visible');
           return;
         }
-        const firstForm = v17Form.getBoundingClientRect();
-        const firstMascot = v17Mascot.getBoundingClientRect();
-        document.body.dataset.view = 'results';
-        v17Results.hidden = false;
+        if (alreadyResults) {
+          v17Results.classList.add('is-visible');
+          requestAnimationFrame(() => { v17Mascot.style.transition = ''; });
+          return;
+        }
         const lastForm = v17Form.getBoundingClientRect();
-        const lastMascot = v17Mascot.getBoundingClientRect();
         const formScaleX = firstForm.width / Math.max(1, lastForm.width);
         const formScaleY = firstForm.height / Math.max(1, lastForm.height);
-        const mascotScaleX = firstMascot.width / Math.max(1, lastMascot.width);
-        const mascotScaleY = firstMascot.height / Math.max(1, lastMascot.height);
         v17Form.style.transition = 'none';
-        v17Mascot.style.transition = 'none';
         v17Form.style.transform = `translate(${firstForm.left - lastForm.left}px, ${firstForm.top - lastForm.top}px) scale(${formScaleX}, ${formScaleY})`;
-        v17Mascot.style.transform = `translate(${firstMascot.left - lastMascot.left}px, ${firstMascot.top - lastMascot.top}px) scale(${mascotScaleX}, ${mascotScaleY})`;
         void v17Form.offsetWidth;
         requestAnimationFrame(() => {
           v17Form.style.transition = '';
-          v17Mascot.style.transition = '';
           v17Form.style.transform = 'none';
-          v17Mascot.style.transform = 'none';
+          v17Mascot.style.transition = '';
           window.clearTimeout(v17ResultsTimer);
           v17ResultsTimer = window.setTimeout(() => v17Results.classList.add('is-visible'), 250);
         });
       }
+
+      function v17RevealResults() {
+        v17ResultsMeta.hidden = false;
+        v17ResultsLoading.hidden = true;
+        v17ResultsContent.hidden = false;
+        requestAnimationFrame(() => v17ResultsContent.classList.add('is-ready'));
+      }
+
+      function v17OnSearchFound() {
+        if (v17FoundStarted) return;
+        v17FoundStarted = true;
+        window.clearTimeout(v17MockTimer);
+        window.clearTimeout(v17TimeoutTimer);
+        v17SetBubble('找到了！');
+        v17ResultsLoading.hidden = false;
+        v17LoadingText.textContent = '结果已就绪，正在展示示例回答';
+        v17ResultsMeta.hidden = false;
+        v17ResultsContent.hidden = true;
+        document.body.dataset.searchPhase = 'found';
+        window.clearTimeout(v17HandoffTimer);
+        v17HandoffTimer = window.setTimeout(v17StartMascotHandoff, 420);
+      }
+
+      function v17StartMascotHandoff() {
+        if (v17HandoffStarted || document.body.dataset.view !== 'results') return;
+        v17HandoffStarted = true;
+        if (v17ReducedMotion.matches) {
+          document.body.dataset.searchPhase = 'ready';
+          v17RevealResults();
+          v17SearchActive = false;
+          return;
+        }
+        const first = v17Mascot.getBoundingClientRect();
+        document.body.dataset.searchPhase = 'handoff';
+        const last = v17Mascot.getBoundingClientRect();
+        const scaleX = first.width / Math.max(1, last.width);
+        const scaleY = first.height / Math.max(1, last.height);
+        v17Mascot.style.transition = 'none';
+        v17Mascot.style.transform = `translate(${first.left - last.left}px, ${first.top - last.top}px) scale(${scaleX}, ${scaleY})`;
+        void v17Mascot.offsetWidth;
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          window.clearTimeout(v17HandoffTimer);
+          v17Mascot.removeEventListener('transitionend', onEnd);
+          v17Mascot.style.transition = '';
+          v17Mascot.style.transform = 'none';
+          document.body.dataset.searchPhase = 'ready';
+          v17RevealResults();
+          v17SearchActive = false;
+          window.clearTimeout(v17BubbleTimer);
+          v17BubbleTimer = window.setTimeout(() => v17SetBubble(''), 900);
+        };
+        const onEnd = event => { if (event.propertyName === 'transform') finish(); };
+        v17Mascot.addEventListener('transitionend', onEnd);
+        requestAnimationFrame(() => {
+          v17Mascot.style.transition = 'transform 760ms var(--ease-in-out)';
+          v17Mascot.style.transform = 'none';
+        });
+        v17HandoffTimer = window.setTimeout(finish, 860);
+      }
+
       v17Form.addEventListener('submit', event => {
         event.preventDefault();
         const query = v17Question.value.trim();
         if (!query) return;
+        v17SearchToken += 1;
+        const token = v17SearchToken;
         v17SearchActive = true;
+        v17FoundStarted = false;
+        v17HandoffStarted = false;
         window.clearTimeout(v17BubbleTimer);
+        window.clearTimeout(v17MockTimer);
+        window.clearTimeout(v17TimeoutTimer);
+        window.clearTimeout(v17HandoffTimer);
         v17ResultsQuestion.textContent = query;
         v17RenderResults(query);
         document.querySelector('#feedbackNote').hidden = true;
@@ -1483,16 +1630,42 @@
         document.querySelector('#notSolvedBtn').setAttribute('aria-expanded', 'false');
         v17ResultsMeta.hidden = true;
         v17ResultsLoading.hidden = false;
-        v17LoadingText.textContent = '正在整理示例结果…';
+        v17LoadingText.textContent = '正在为你整理结果…';
         v17ResultsContent.classList.remove('is-ready');
         v17ResultsContent.hidden = true;
-        v17Results.hidden = false;
-        v17SnapshotMascot();
-        v17Mascot.setAttribute('aria-hidden', 'true');
-        v17Mascot.tabIndex = -1;
         v17SendMini.hidden = false;
+        v17Mascot.removeAttribute('aria-hidden');
+        v17Mascot.tabIndex = 0;
+        v17FillHint.hidden = true;
         v17CollapseToResults();
         v17ObserveMascotState();
+        if (v17ReducedMotion.matches) {
+          v17ResultsMeta.hidden = false;
+          v17ResultsLoading.hidden = true;
+          v17ResultsContent.hidden = false;
+          requestAnimationFrame(() => v17ResultsContent.classList.add('is-ready'));
+          v17SearchActive = false;
+        } else {
+          v17MockTimer = window.setTimeout(() => { if (token === v17SearchToken && typeof window.searchFound === 'function') window.searchFound(); }, 2450);
+          v17TimeoutTimer = window.setTimeout(() => {
+            if (token !== v17SearchToken || !v17SearchActive) return;
+            if (typeof window.searchFailed === 'function') window.searchFailed();
+            v17SearchActive = false;
+            document.body.dataset.searchPhase = 'failed';
+            v17ResultsLoading.hidden = false;
+            v17LoadingText.textContent = '这次没找到，换个问法试试';
+            v17ResultsMeta.hidden = true;
+            v17ResultsContent.hidden = true;
+            v17SetBubble('这次没找到，换个问法试试');
+            window.clearTimeout(v17BubbleTimer);
+            v17BubbleTimer = window.setTimeout(() => v17SetBubble(''), 3200);
+          }, 15000);
+        }
+      });
+
+      v17Question.addEventListener('focus', () => { if (document.body.dataset.view !== 'results' && !v17SearchActive) v17SetBubble('写下来，我去翻'); });
+      v17Question.addEventListener('input', () => {
+        if (document.body.dataset.view !== 'results' && !v17SearchActive) v17SetBubble(v17Question.value.trim() ? '想问什么？' : '写下来，我去翻');
       });
 
       v17SendMini.addEventListener('pointerdown', event => {
@@ -1509,6 +1682,35 @@
       window.addEventListener('pointercancel', v17ReleaseMini);
       v17SendMini.addEventListener('pointerleave', v17ReleaseMini);
       window.addEventListener('blur', () => { v17MiniPointer = null; v17SendMini.classList.remove('is-pressed'); });
+
+      document.querySelector('#brandHome').addEventListener('click', event => {
+        event.preventDefault();
+        v17SearchToken += 1;
+        window.clearTimeout(v17MockTimer);
+        window.clearTimeout(v17TimeoutTimer);
+        window.clearTimeout(v17HandoffTimer);
+        if (typeof window.searchFailed === 'function') window.searchFailed();
+        v17SearchActive = false;
+        v17FoundStarted = false;
+        v17HandoffStarted = false;
+        document.body.dataset.view = 'landing';
+        delete document.body.dataset.searchPhase;
+        v17Results.hidden = true;
+        v17Results.classList.remove('is-visible');
+        v17ResultsContent.classList.remove('is-ready');
+        v17ResultsContent.hidden = true;
+        v17ResultsMeta.hidden = true;
+        v17ResultsLoading.hidden = true;
+        v17SendMini.hidden = true;
+        v17Mascot.removeAttribute('aria-hidden');
+        v17Mascot.tabIndex = 0;
+        v17Mascot.style.transform = 'none';
+        v17Mascot.style.transition = '';
+        v17Question.value = '';
+        if (typeof resizeQuestion === 'function') resizeQuestion();
+        v17Question.focus();
+        v17ObserveMascotState();
+      });
 
       function v17SetAccent(value) {
         if (!['blue', 'ink', 'orange'].includes(value)) return;
