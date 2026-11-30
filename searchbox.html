@@ -182,9 +182,109 @@
       .search-box:focus-within { outline: 2px solid Highlight; outline-offset: 2px; }
       .send { border: 2px solid ButtonText; }
     }
+    .auth {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 10;
+    }
+    .login-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 14px 0 9px;
+      border: 0;
+      border-radius: 999px;
+      background: #0066FF;
+      color: #FFFFFF;
+      font: 500 14px/1 var(--font-sans);
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: 0 2px 10px rgba(0, 102, 255, .28);
+    }
+    .login-btn:focus-visible { outline: 2px solid #0066FF; outline-offset: 3px; }
+    .login-btn[hidden], .user-chip[hidden] { display: none; }
+    .login-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #FFFFFF;
+      color: #0066FF;
+      font: 700 12px/1 var(--font-sans);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .login-btn:hover { background: #0057DB; }
+    }
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 200px;
+      min-height: 36px;
+      padding: 3px 12px 3px 3px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #FFFFFF;
+      box-shadow: 0 2px 10px rgba(26, 26, 26, .08);
+    }
+    .user-avatar {
+      flex: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #F0F0F0;
+    }
+    .user-name {
+      overflow: hidden;
+      color: var(--ink);
+      font: 500 14px/1.2 var(--font-sans);
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      z-index: 20;
+      max-width: calc(100vw - 48px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(26, 26, 26, .92);
+      color: #FFFFFF;
+      font: 400 14px/1.5 var(--font-sans);
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(-50%, 8px);
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), visibility 180ms;
+      pointer-events: none;
+    }
+    .toast.is-visible { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+    @media (min-width: 641px) {
+      .login-btn { min-height: 40px; font-size: 15px; }
+      .user-chip { min-height: 40px; }
+      .user-avatar { width: 32px; height: 32px; }
+    }
   </style>
 </head>
 <body>
+  <div class="auth" id="auth">
+    <button class="login-btn" id="loginBtn" type="button">
+      <span class="login-mark">知</span>知乎登录
+    </button>
+    <div class="user-chip" id="userChip" hidden>
+      <img class="user-avatar" id="userAvatar" alt="">
+      <span class="user-name" id="userName"></span>
+    </div>
+  </div>
   <main aria-label="搜索">
     <div class="search-group">
     <button class="mascot" type="button" aria-label="刘看山，点击重新打招呼" title="和刘看山打个招呼" data-state="greeting">
@@ -199,6 +299,7 @@
     </form>
     </div>
   </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script>
     'use strict';
     const form = document.querySelector('form');
@@ -481,6 +582,31 @@
       receipt.classList.remove('is-visible');
       receipt.textContent = '';
     });
+    // Auth area (v16): logged-out shows the Zhihu login button; after login it
+    // shows avatar + name. OAuth wiring comes later; the button shows a
+    // placeholder toast for now. setLoggedIn() is the hook the OAuth flow calls.
+    const loginBtn = document.querySelector('#loginBtn');
+    const userChip = document.querySelector('#userChip');
+    const userAvatar = document.querySelector('#userAvatar');
+    const userName = document.querySelector('#userName');
+    const toast = document.querySelector('#toast');
+    let toastTimer = 0;
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('is-visible');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('is-visible'), 2200);
+    }
+    loginBtn.addEventListener('click', () => showToast('登录功能稍后接入'));
+    function setLoggedIn(profile) {
+      if (!profile || !profile.name) return;
+      if (profile.avatar) userAvatar.src = profile.avatar;
+      userAvatar.alt = profile.name;
+      userName.textContent = profile.name;
+      loginBtn.hidden = true;
+      userChip.hidden = false;
+    }
+    window.setLoggedIn = setLoggedIn;
   </script>
 </body>
 </html>
