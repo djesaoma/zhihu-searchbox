@@ -794,7 +794,12 @@
       .feedback-button { min-height: 44px; }
     }
     @media (max-width: 640px) {
-      .speech-bubble { top: 36px; }
+      /* v19.1: landing bubble was 10px into the slogan (slogan bottom 46px from
+         group top, bubble top 36px). Drop the bubble to 58px and push the mascot
+         down 44px so the bubble + tail clear both the slogan above and the
+         mascot's head below. Landing view only; results view untouched. */
+      .speech-bubble { top: 58px; }
+      body:not([data-view="results"]) .mascot { margin-top: 44px; }
     }
     body[data-view="results"]:is([data-search-phase="ready"], [data-search-phase="failed"]) .speech-bubble:not([hidden]) {
       opacity: 0;
