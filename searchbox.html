@@ -971,6 +971,31 @@
       .premise-card, .cluster, .ask-draft { border-color: CanvasText; }
       .cluster-bar span { background: Highlight; }
     }
+
+    /* v20: card stays in flow below the unchanged search form. */
+    .clarify-card { width: 100%; min-width: 0; box-sizing: border-box; padding: 22px; border: 1px solid var(--border); border-radius: 20px; background: var(--card-surface); text-align: left; }
+    .clarify-top, .clarify-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .clarify-top h2 { margin: 0 auto 0 0; font-size: 18px; }
+    .clarify-card p { line-height: 1.65; }
+    .clarify-hint, .clarify-progress, .clarify-provenance { color: var(--muted); font-size: 12px; }
+    .clarify-card h3 { margin: 12px 0; font-size: 17px; line-height: 1.6; }
+    .clarify-options { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+    .clarify-option { min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--chip-surface); color: var(--ink); font: inherit; font-size: 14px; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+    .clarify-option:hover, .clarify-option[aria-pressed="true"] { border-color: var(--accent-link); color: var(--accent-link); }
+    .clarify-option:focus-visible, .clarify-entry input:focus-visible, .clarify-card summary:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+    .clarify-entry { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+    .clarify-entry label { width: 100%; font-size: 13px; color: var(--muted); }
+    .clarify-entry input { flex: 1 1 180px; min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; color: var(--ink); background: var(--search-surface); }
+    .clarify-preview { margin: 18px 0; padding: 14px; border-radius: 12px; background: var(--chip-surface); }
+    .clarify-preview h4 { margin: 0 0 10px; font-size: 14px; }
+    .clarify-preview dl { margin: 0; display: grid; grid-template-columns: 5em minmax(0,1fr); gap: 10px; font-size: 14px; line-height: 1.6; }
+    .clarify-preview dt { color: var(--muted); }
+    .clarify-preview dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+    .clarify-preview dd.is-filled { color: var(--accent-link); }
+    .clarify-origin { margin-top: 8px; font-size: 13px; }
+    .clarify-origin summary { cursor: pointer; color: var(--accent-link); }
+    .clarify-summary { display: block; margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    @media (max-width: 640px) { .clarify-card { padding: 16px; } .clarify-options { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -1016,19 +1041,36 @@
         <button class="send" type="submit">开始探索</button>
         <p class="receipt" role="status" aria-live="polite" aria-atomic="true"></p>
       </form>
+      <section class="clarify-card" id="clarifyCard" aria-labelledby="clarifyTitle" hidden>
+        <div class="clarify-top"><h2 id="clarifyTitle">先帮你问清楚</h2><button class="text-action" id="clarifySkip" type="button">直接搜原话</button><button class="text-action" id="clarifyClose" type="button" aria-label="收起整理卡">收起</button></div>
+        <p>你的问题有点宽，先确认两件事，答案会更对症</p>
+        <p class="clarify-provenance">追问是 AI 在构建时根据知乎真实回答生成的；你在页面上点的每一步是本地规则在走。已覆盖话题的选项来自回答分歧；无预取话题和通用追问是预写模板。</p>
+        <p class="clarify-hint" id="clarifyScope"></p>
+        <span class="clarify-progress" id="clarifyProgress"></span>
+        <h3 id="clarifyQuestion" tabindex="-1"></h3>
+        <div class="clarify-options" id="clarifyOptions" role="group" aria-labelledby="clarifyQuestion"></div>
+        <div class="clarify-entry" id="clarifyEntry"></div>
+        <section class="clarify-preview" aria-labelledby="clarifyPreviewTitle" aria-live="polite" aria-atomic="true">
+          <h4 id="clarifyPreviewTitle">问题预览</h4>
+          <dl><dt>标题</dt><dd id="clarify-title"></dd><dt>背景</dt><dd id="clarify-background"></dd><dt>试过什么</dt><dd id="clarify-tried"></dd><dt>卡在哪里</dt><dd id="clarify-stuck"></dd></dl>
+        </section>
+        <div class="clarify-actions" id="clarifyActions"></div>
+        <div id="clarifyDraftHost"></div>
+      </section>
       <div class="suggestions" aria-label="试试这样问">
         <p class="suggestions-label">试试这样问</p>
         <div class="suggestion-chips">
           <button class="suggestion-chip" type="button">城市树荫能让地面降温多少？</button>
           <button class="suggestion-chip" type="button">大模型是怎么记住上下文的？</button>
           <button class="suggestion-chip" type="button">为什么猫会打呼噜？</button>
+          <button class="suggestion-chip" type="button">树底下真的凉快吗</button>
         </div>
       </div>
     </div>
     <section class="results" id="results" aria-label="搜索结果" hidden>
       <header class="results-heading">
         <h2 class="results-question" id="resultsQuestion" tabindex="-1"></h2>
-        <p class="results-note" id="resultsNote"></p>
+        <div class="results-note" id="resultsNote"></div>
         <div class="results-meta" id="resultsMeta" hidden>
           <span id="resultsCount"></span><span class="example-tag" id="resultsTag"></span>
         </div>
@@ -1445,6 +1487,1042 @@
     window.setLoggedIn = setLoggedIn;
   </script>
   <script type="application/json" id="v19RealData">{"城市树荫能让地面降温多少？": {"fetched": "2026-12-01", "premise": {"verdict": "成立，但先分清两种温度", "text": "树荫确实能让地面明显降温，带实测数字的几条都指向同一方向。但“地面温度”和“空气温度 / 体感”的降幅差很多，先确认你想问的是哪一个。"}, "conclusion": "树荫下的地表温度通常比暴晒处低 10–15°C，气温只低几度，具体看树种、通风和地面材料。", "points": ["地表：胖胖2020 引用杭州、济南、哈尔滨的实测，暴晒处与树荫下地表温差 12–15°C；上海空间规划引用的测定是日均地表降温 2.2–15.6°C。", "气温：小雅的回答说一棵浓密大树可让局部气温降 4–10°C，但没有给出来源，只能当量级参考。", "树荫也分好坏：山野寻苗指出分枝点高、通风好的树（法桐、榉树）更凉快，冠密低矮的（香樟、榕树）树下偏闷。"], "caveat": "赞最多的一条（小雅，37 赞）恰好是数字最没出处的一条，所以不要只按赞数判断。", "agree": "树荫降温是确定的，地表的降幅远大于气温的降幅。", "contested": "具体降多少：从 2.2°C 到 15.6°C 都有人报，差别来自测地面还是测空气、什么树、什么铺装。", "clusters": [{"stance": "有实测：地表能降 10°C 以上", "short": "实测派", "kind": "consensus", "answers": [0, 2], "note": "给出了城市实测或专业测定的地表温差。", "votes": 11, "rep": 0}, {"stance": "凉不凉，要看树种和通风", "short": "树种派", "kind": "nuance", "answers": [1], "note": "同样是树荫，冠下通风差的树会闷热。", "votes": 0, "rep": 1}, {"stance": "看整个街区：热岛和风廊", "short": "街区派", "kind": "nuance", "answers": [3], "note": "一棵树之外，街区布局决定夜里降不降温。", "votes": 0, "rep": 3}, {"stance": "感性描述，数字无出处", "short": "感受派", "kind": "weak", "answers": [4], "note": "赞最多，但降温数字没有标注来源。", "votes": 37, "rep": 4}], "closest": 0, "related": ["哪些树种夏天遮阴又通风？", "为什么有的街区晚上也降不了温？", "地表温度和气温差在哪里？"], "refine": {"vague": {"q": "夏天中午，树荫下的柏油路比暴晒处低多少度？", "lead": "只看地表的硬数字：实测温差集中在 12–15°C，最宽的范围是 2.2–15.6°C。", "order": [0, 2, 4, 1, 3]}, "notApply": {"q": "小区里种的是香樟，树下为什么还是闷热？", "lead": "闷热多半是树种问题：香樟冠密常绿、冠下通风差，所以挡住了太阳却散不走热。", "order": [1, 3, 0, 2, 4]}, "hard": {"q": "为什么树底下会比太阳底下凉快？", "lead": "两个原因：树冠挡住阳光，地面不再暴晒吸热；叶子蒸腾水分时会带走周围的热。", "order": [2, 4, 0, 1, 3]}}, "answers": [{"author": "胖胖2020", "kind": "回答", "title": "广州这种没有空调过不下去的现象真的是纯粹的气候造成自然现象吗?", "votes": 11, "comments": 13, "text": "个人经验，和气候无关。 我认为广州的热首先是绿化。广州的绿化是很好的，但大部分地段都是没有树荫的，树荫年年都要裁剪。只有行人不多，为景点需要才有极少数得以保留树荫。没了树荫，行人就处于太阳暴晒之下。路面也会充分吸收热量，晚上持续的放热。 其次是空调外机，本来外机的影响不至于那么大，但高楼林立，热气无法散发，扩大了外机的影响，升高一度两度是没问题的。 两者相加，至少有10度的差距。想想，35度很热了吧，但其实是可以下降到25度的，就知道影响有多大了。 PS： 杭州实测：暴晒地表50°C vs. 树荫下38°C（温差12°C） 济南实测：暴晒石台48°C vs. 树荫下35°C（温差13°C） 哈尔滨实测：空地地表40°C vs. 树荫下25°C 温差15°C", "url": "https://www.zhihu.com/question/1925957658726364071/answer/1925964573174895676?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "山野寻苗", "kind": "文章", "title": "同样是树荫,为什么有的凉快有的闷热?遮荫这事儿树也有讲究", "votes": 0, "comments": 0, "text": "分枝点高：树冠在头顶高处，人在下方活动空间通风好。分枝点低的树荫贴着地面，闷热难散。所以行道树和庭荫树要求分枝点高，不光是为了通行，也是为了遮荫通风。 叶片特征也有影响 叶片大小和密度：大叶、厚叶的树遮光效果好，但如果叶片太密不透风，冠下闷。小叶、疏叶的树挡光稍弱但通风好，反而舒服。 叶面特性：有些树叶面有绒毛或蜡质，反射阳光能力强，冠下辐射热少。有些叶面暗哑吸热，冠下反而辐射闷。 落叶vs常绿：夏天要荫凉选落叶树——冠大叶密遮荫好，冬天落叶透光暖和。常绿树夏天遮荫但冬天也挡光，南向窗前种常绿大树冬天亏了阳光。 不同遮荫树的红黑榜 凉快通透型（首选遮荫树）： 法桐：遮荫之王，冠大叶密蒸腾旺、分枝高通风好，唯一缺点是飞毛。 银杏：冠大规整、秋天金黄，遮荫和观赏兼顾。缺点是长得慢。 榉树：冠大疏朗、树形挺拔，遮荫通风俱佳，南方庭荫树首选。 杨树柳树：长得快、蒸腾旺、遮荫快，缺点是寿命短、飞絮、根系猛。 竹子：竹荫清透凉快，南方庭院遮…", "url": "https://zhuanlan.zhihu.com/p/2073080636840138075?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "上海空间规划", "kind": "文章", "title": "城市话题 | 魔都林荫道,夏日里的清凉时光", "votes": 0, "comments": 0, "text": "…专业机构对不同行道绿化树、藤蔓攀缘植物、草坪绿地温湿度进行了测定，结果是夏季乔木行道绿化树、藤蔓攀缘植物、草坪绿地较未绿化空旷地日平均地表温度降低最少2.2℃，最高降温达15.6℃；湿度增加12.9%-14.7%和17.5%。 这种增湿降温作用特别是在炎热的夏季，起着改善城市小气候状况，提高城市居民生活环境舒适度的作用。 城市林荫道是指位于城市城区内，两侧种植一排以上大、中乔木作为行道树，形成较高绿化覆盖率和连续的林荫空间，具备交通、景观游憩、生态效益和文脉继承等综合功能的城市道路。 林荫道是一个城市的名片，串联起城市人文、历史、文化、生态脉络，作为城市诗意和浪漫的代表，林荫道也在夏日撑起了一座城市“凉”心。 // 根据上海市绿化和市容管理局印发的《上海市林荫道评定办法（试行）》（沪绿容〔2011〕102 号）文件中规定了林荫道必须具备的基本条件： ①人行道及非机动车道的绿化覆盖率达 90%以上， 机动车道的绿化覆盖率达 60%…", "url": "https://zhuanlan.zhihu.com/p/547213066?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "城观咖啡铺", "kind": "文章", "title": "同一座广州,为什么有些街区入夜后温度降不下来?", "votes": 0, "comments": 0, "text": "这些信息对居住选择有参考价值，但需要先看清边界。可以查的有三类，热岛监测公报的街道级名单，绿地系统规划的风廊控制区图纸，热环境管控分区中地块所属类别，一区即已建成热量过载。这些信息都是公开的。 1 街道级热岛名单 看多年反复出现的街道 2 风廊控制区图纸 看住区是否在范围内 3 热环境管控分区 看地块属于哪一区 4 现场可验证 遮阴段、街区肌理 多年高温地点名单反映监测分布特征，不是对楼盘的评级；风廊控制区是管控范围，不等于住进去就凉快；热环境分区服务规划管理，不是购房评分。 日常可验证三件事，从住处到地铁口的路上连续遮阴段在哪里中断，自家楼栋是否属于连片低层密集肌理，入夜后街区是否比邻近公园、滨江更难降温。 广州常年入秋日为11月9日，按《气候季节划分》同一标准计算，夏季平均时长207天。这个时间尺度决定了降温属于长期的空间供给。可衡量的部分在增加，热岛监测到了街道一级，风廊管控条件已经入图，绿地指标可以逐年对账。 同一个下午…", "url": "https://zhuanlan.zhihu.com/p/2088189107268857891?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "小雅", "kind": "回答", "title": "如果夏天有代表色,你会选什么?为什么?", "votes": 37, "comments": 40, "text": "…盛夏的树荫是大自然奇妙的设计。 大树底下好乘凉，此言非虚，相关数据表明，在一定体积的空间内，一棵树冠高大、枝叶浓密的树木在夏季一般可降低局部气温4℃-10℃，最高降温率可达6%，甚至更高。 酷热难耐的时候能找到一片树荫如同雪中送炭一样珍贵。 烈日炎炎下，每一片叶子都在努力进行光合作用，用力吸收阳光，用力生长。 在古代，没有空调风扇，皇帝就喜欢往深山老林里跑。青山环绕，碧水中流，山泉密布，松柏葱郁，空气清新，环境清幽。 这种天然氧吧和避暑胜地让人身心愉悦，轻松自在。 对于深度鼻炎患者来说，这样的天然环境是最好的良方。", "url": "https://www.zhihu.com/question/1916168939882419957/answer/1920966141498614014?utm_medium=openapi_platform&utm_source=b38f6831b176"}]}, "大模型是怎么记住上下文的？": {"fetched": "2026-12-01", "premise": {"verdict": "部分成立：“记住”有好几种意思", "text": "严格说，模型在一次对话里并不是“记住”，而是每次生成时重新读一遍放进上下文窗口的全部文字，超出窗口的就看不见。搜到的 5 条都是研究向文章，讨论的是怎样在窗口之外再加记忆。"}, "conclusion": "大模型靠每次重读上下文窗口里的文字来“记住”对话，窗口之外的内容要靠压缩、检索或新的记忆模块补回来。", "points": ["窗口内：绝密伏击的汇总文章说，上下文已从 32K 扩到 1M token，但长任务里窗口迟早装满，只能截断、压缩或折叠历史。", "窗口外：PaperReview 的综述把记忆分成三条路线：写在权重里的参数化记忆、检索增强（RAG）这类外部记忆，以及两者混合。", "新方向：Datawhale 介绍的 MemT 把历史编码成模型内部的记忆状态；绝密伏击介绍的 Engram 用查表存固定知识，并明确说它不是 RAG。"], "caveat": "这 5 条都偏研究，没有面向入门的解释。想要大白话版本，可以在下面选“看不懂”，换个问法再搜。", "agree": "上下文窗口只是临时的工作记忆，窗口外的信息模型看不见。", "contested": "长期记忆该放在哪：外部检索、模型内部的记忆状态，还是直接改参数，几篇文章各押一条路。", "clusters": [{"stance": "把记忆做进模型内部", "short": "内部记忆", "kind": "contested", "answers": [1, 2, 4], "note": "Engram 查表、MemT 记忆状态、RSIModel 睡眠整合，都想让模型自己存住信息。", "votes": 23, "rep": 1}, {"stance": "管好有限的窗口", "short": "管理窗口", "kind": "contested", "answers": [3], "note": "不改模型，靠压缩、折叠、检索决定窗口里留什么。", "votes": 19, "rep": 3}, {"stance": "综述：几条路线并存", "short": "综述", "kind": "nuance", "answers": [0], "note": "梳理参数化、外部和混合三类记忆的取舍。", "votes": 2, "rep": 0}], "closest": 1, "related": ["上下文窗口满了会发生什么？", "RAG 和模型记忆有什么区别？", "AI 助手的“记忆”功能是怎么实现的？"], "refine": {"vague": {"q": "和 AI 聊久了，它为什么会忘记前面说过的话？", "lead": "因为上下文窗口有上限，聊得太长，前面的内容会被截断或压缩，模型就看不见了。", "order": [3, 0, 1, 2, 4]}, "notApply": {"q": "我用的 AI 助手能记住上次聊天，这是模型本身记住的吗？", "lead": "通常不是模型本身记住：产品一般是把以前的信息存在外面，下次再检索出来放进上下文。", "order": [0, 3, 2, 1, 4]}, "hard": {"q": "用大白话讲，AI 聊天时是怎么记得前面内容的？", "lead": "大白话：AI 每回一句话，都会把前面的聊天记录从头再读一遍；读不下的部分就记不住。", "order": [3, 0, 2, 1, 4]}}, "answers": [{"author": "PaperReview", "kind": "文章", "title": "A Survey of Memory Mechanisms in Large Language Models |大语言模型记忆机制综述 |arxivreview", "votes": 2, "comments": 0, "text": "大语言模型（LLM）的记忆机制研究已从单纯探索参数化知识存储，演变为涵盖隐私安全、长上下文处理及认知对齐的多维复杂系统。早期工作聚焦于前馈层（FFN）的键值对存储能力，旨在量化模型对训练数据的记忆程度。随着模型规模扩大与部署场景复杂化，研究重心转向记忆与遗忘的动态平衡，特别是针对长上下文“迷失在中间”现象及灾难性遗忘的应对。2023-2024年，训练数据泄露风险揭示促使领域从“能力评估”转向“安全与可控性”，外部非参数化记忆系统（如检索增强生成）随之兴起。当前，研究者开始借鉴生物神经科学机制，设计具备检索、整合与主动遗忘能力的记忆架构。各路线在表示质量、适应效率与计算成本之间做出了不同取舍，由此形成参数化、外部及混合认知架构多元并存的格局。本综述梳理这条从几何度量到语义先验的因果演进链条，为读者提供一张领域认知地图。全文按问题演化与路线取舍组织，覆盖该领域从奠基到当前的主要工作。 1. 研究背景、问题结构与演进脉络 大语言模型记…", "url": "https://zhuanlan.zhihu.com/p/2107265835551159696?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "绝密伏击", "kind": "文章", "title": "Engram 技术详解:让大模型从“计算记忆”走向“查表记忆”", "votes": 18, "comments": 0, "text": "Engram（Conditional Memory，条件记忆） 是 DeepSeek 提出的一种大模型记忆架构，核心思想是：把静态知识和局部模式的记忆工作，从 Transformer 的动态计算中分离出来，交给一个可以快速查表的记忆模块。 2026 年 1 月，DeepSeek 发布论文 《Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models》，提出将 Engram 作为与 MoE 互补的新型稀疏机制。 可以用一句话理解： ・MoE： 根据输入选择哪些专家参与计算，解决“如何高效计算”。 ・Engram： 根据输入 Token 序列直接定位记忆，解决“哪些信息不必反复计算”。 ・Transformer Attention： 负责建立动态上下文关系，处理复杂依赖。 Engram 并不是替代 Transform…", "url": "https://zhuanlan.zhihu.com/p/2105972249429923593?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "Datawhale", "kind": "文章", "title": "国产团队联手英伟达!一个自带记忆的模型开源了", "votes": 4, "comments": 0, "text": "Datawhale干货 最新研究：MemT-1.0-Pro 今天又是一期让好研究被看见。 就在刚刚，MemTensor（记忆张量）发布并开源了与 NVIDIA 联合研发的记忆原生模型 MemT-1.0-Pro，直接登上X热搜。 这款模型基于 NVIDIA Nemotron 3 Ultra，拥有 554B 总参数、59B 激活参数，采用 Megatron-Core 与 Megatron Bridge 支撑分布式训练。 相比参数规模，MemT-1.0-Pro探索了一个好问题：除了把历史放进上下文、存进数据库，能不能直接让模型学会如何记忆？ 从 Nano、Flash 到 Pro，MemT 1.0 持续探索「模型记忆参数化」。下面，将从信息如何进入模型开始，看看这条研究路线的机制、结果和取舍。 一、从参数层让模型直接学会记忆 使用大模型时，通常通过两种方式补充历史信息：把相关内容直接放进上下文，或者先从外部存储中检索，再交给模型。 Me…", "url": "https://zhuanlan.zhihu.com/p/2108243626530817128?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "绝密伏击", "kind": "文章", "title": "ICLR、ICML 2026:一文汇总长程 Agent 上下文管理", "votes": 19, "comments": 2, "text": "大模型的上下文窗口正在快速扩展：从 32K、128K 到 1M Token，模型能够一次读入的内容越来越多。但对于 Deep Research、Agentic Coding 和复杂工作流来说，真正的问题已经不再只是： 上下文能不能放得进去？ 而是： 在持续几十甚至数百轮的任务中，Agent 应该保留什么、删除什么、压缩什么，又该在什么时候找回历史信息？ 普通 ReAct Agent 会不断把思考、工具调用和观察结果追加到上下文中： 其中， 是 Agent 的动作， 是工具返回的结果。随着任务推进，上下文会持续膨胀，进而带来四类问题： ・计算成本增加：每轮推理都需要重新处理越来越长的输入； ・KV Cache 占用增加：长轨迹带来更高的推理显存开销； ・有效信息被淹没：大量网页正文、终端日志和失败尝试会干扰判断； ・任务难以持续：一旦超过上下文窗口，Agent 就只能截断历史或终止任务。 因此，长程 Agent 的核心问题正在从“…", "url": "https://zhuanlan.zhihu.com/p/2084304306732323786?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "窠叶", "kind": "文章", "title": "RSIModel:一种模拟“睡眠整合”机制的持续学习模型", "votes": 1, "comments": 0, "text": "摘要 当前大模型主要依靠上下文理解临时信息，但上下文窗口的延长并不等于真正形成了长期记忆。对话结束后，模型刚刚获得的偏好、经验和任务知识，往往仍停留在临时输入之中。RSIModel 尝试引入一种类似人类睡眠整合的计算机制：模型在“清醒阶段”通过短上下文完成交互和收集经验，在“睡眠阶段”对这些经验进行筛选、蒸馏、重放与验证，最终形成一个经过版本化更新的新模型。由于每天产生的有效上下文较短，RSIModel 的核心能力不是大规模训练，而是高样本效率的小步学习，同时控制灾难性遗忘、错误固化和隐私风险。其可行形态并非每天全量微调基础模型，而是结合快参数、慢参数、外部记忆与发布门控，构建一个能够持续学习、随时验证并可回滚的模型系统。 关键词： 持续学习；上下文蒸馏；睡眠整合；样本效率；灾难性遗忘；模型更新 一、从“记住上下文”走向“沉淀能力” 大模型已经能够在一次对话中理解大量临时信息。用户可以提供背景资料、个人偏好、任务规则和少量示例，…", "url": "https://zhuanlan.zhihu.com/p/2108936458912519057?utm_medium=openapi_platform&utm_source=b38f6831b176"}]}, "为什么猫会打呼噜？": {"fetched": "2026-12-01", "premise": {"verdict": "成立，但“打呼噜”可能指两种声音", "text": "猫清醒时“呼噜呼噜”（purring）是主动发出的低频振动；睡着后像人一样“打鼾”是气道受阻，两者不是一回事。有丽可图的文章专门区分了这两种。"}, "conclusion": "猫呼噜是喉部肌肉有节律地收缩、带动声带振动发出的低频声，多数时候表示放松安心，但受伤、疼痛或紧张时也会出现。", "points": ["怎么发出：五老峰小方解释为喉内收肌快速收缩、声带反复开合形成振动，频率约 20–150 Hz；biokiwi 介绍了“主动肌肉收缩”和“肌弹性-空气动力学”两种假说。", "为什么：最常见的是放松、被抚摸、母猫哺乳时的亲近信号，用来加强猫和人、猫和幼猫之间的关系。", "例外：高sir 和猪脚饭都提到猫在受伤、疼痛、紧张时也会呼噜；“这种振动有助于自我修复”目前只是研究者的推测。"], "caveat": "", "agree": "呼噜是喉部主动发出的声音，最常见于放松的时候。", "contested": "“呼噜能疗伤”只是推测；发声机制也有两种假说，还没有定论。", "clusters": [{"stance": "开心放松的亲近信号", "short": "放松派", "kind": "consensus", "answers": [4, 2], "note": "被抚摸、靠近主人、哺乳时最常见。", "votes": 124, "rep": 4}, {"stance": "也可能是疼痛或紧张", "short": "例外派", "kind": "contested", "answers": [1, 3], "note": "受伤、害怕时也会呼噜，“自我疗伤”仍是推测。", "votes": 19, "rep": 1}, {"stance": "注意：睡觉打鼾是另一回事", "short": "打鼾", "kind": "nuance", "answers": [0], "note": "短脸品种睡觉打鼾可能和气道狭窄有关。", "votes": 9, "rep": 0}], "closest": 4, "related": ["猫睡觉打鼾需要看兽医吗？", "怎么判断猫呼噜是开心还是不舒服？", "为什么狗不会打呼噜？"], "refine": {"vague": {"q": "猫被摸的时候呼噜，和自己趴着呼噜，意思一样吗？", "lead": "大多数情况下都是放松的信号，区别在于被摸时还带有和你亲近的意思。", "order": [4, 2, 1, 3, 0]}, "notApply": {"q": "我家猫生病以后一直呼噜，是不是很难受？", "lead": "有可能。猫在疼痛或不适时也会呼噜，这时要看食欲、精神和呼吸，必要时就医。", "order": [1, 3, 0, 2, 4]}, "hard": {"q": "猫呼噜的声音是从身体哪里发出来的？", "lead": "从喉咙：喉部肌肉有节奏地收缩，让声带快速开合振动，发出低频的呼噜声。", "order": [2, 4, 0, 1, 3]}}, "answers": [{"author": "有丽可图", "kind": "文章", "title": "你家的猫会像人一样打鼾吗?", "votes": 9, "comments": 4, "text": "在家庭宠物饲养中，猫咪睡眠打鼾现象十分常见，有的是舒服的呼噜声，但有的却不是。我最近发现，我家银渐层睡觉的时候偶尔会发出像人一样的打鼾声，于是查了网上的相关论文和资料，获取了如下信息。 据现代小动物医学研究表明，猫咪打鼾与生理性呼噜存在本质区别，多数短头颅品种猫的打鼾与先天性上气道结构狭窄密切相关，属于轻度短头颅阻塞性气道综合征（BOAS）表现。其中，英国短毛银渐层等中度短头颅品种，是家养猫咪睡眠打鼾的高发群体。 一、研究背景 大众普遍认为猫咪睡觉时发出声音是放松、舒适的表现，常将呼噜声与鼾声混为一谈。随着宠物医学不断发展，越来越多研究证实：呼噜声是猫咪主动发出的低频振动，属于正常生理行为；而打鼾是睡眠中气流受阻产生的粗糙呼吸杂音，提示上气道存在不同程度阻塞。 一、猫咪打鼾的成因与发病机制 根据文献和网上资料显示，猫咪打鼾主要由先天解剖结构缺陷、睡眠肌肉松弛、后天诱因叠加三方面造成的。 首先，短头颅猫颅骨发育缩短，但其鼻腔、软腭…", "url": "https://zhuanlan.zhihu.com/p/2096257526081897088?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "高sir", "kind": "文章", "title": "5个关于猫的冷知识,想不到吧?", "votes": 14, "comments": 6, "text": "利益相关：家有一猫（↓os：别乱说，乱说用喵喵拳打挂你） 1、很多人以为猫舔毛主要是为了清洁。没错，但只说对了一半。 2018年佐治亚理工学院的研究人员发现，猫的体温调节其实很大程度上依赖舔毛。 因为猫只有脚掌上有汗腺，没法像人一样全身出汗散热。它们进化出了另一个办法——把唾液涂在毛上，通过唾液蒸发来降温。 猫三分之一的蒸发性失水都是通过这种方式完成的。 所以舔毛不只是洗澡。 这就是为什么天热的时候，猫会舔得更频繁。 2、打呼噜。 大家都觉得猫打呼噜就是开心对吧？ 其实猫在受伤、疼痛、极度紧张的时候也会打呼噜。 为什么？ 科学家测量发现，猫呼噜的频率在25到150赫兹之间。 这个频率范围恰好和医学上用来促进骨骼愈合、减轻疼痛的治疗频率重合。 所以研究者推测，猫打呼噜可能是一种自我治疗机制。 受伤的时候打呼噜，是在自我疗伤。 3、猫其实也看不到完全黑暗中的东西。 猫有夜视能力，没错 但这是：猫在微光环境下的视力确实比人类强6到8倍…", "url": "https://zhuanlan.zhihu.com/p/2001455444263190814?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "五老峰小方", "kind": "回答", "title": "猫咪买回来之后一直响,像发动机一样,是卡痰了吗?", "votes": 25, "comments": 3, "text": "哈哈哈哈哈，你怎么能问得这么可爱啊！ 这声音叫做【呼噜声】，即Purring。 是猫在呼吸过程中产生的一种持续性、柔和的、有节奏的低频振动声音（嗡名声），频率通常在20–150 Hz之间。 其原理是由神经控制喉内收肌快速节律性收缩引起的，在每次呼吸周期中，声带被主动拉开又迅速关闭，形成空气湍流，从而产生振动音。 我家老三福兜，因为太爱呼噜，经常在长时间呼噜后叫声变嘶哑（隔一阵后会恢复），正是声带疲劳的表现。 通常情况下，猫发出呼噜声有两个原因—— 1. 表达积极情绪： 最常见的是猫在感到放松、开心时会发出呼噜声。 比如，母猫在哺乳期间频繁呼噜，幼猫也以呼噜回应； 再比如，当猫咪被抚摸、进食也是发出呼噜声； 甚至有的猫只是待在主人身边就感觉很踏实、开心，也会用呼噜声表达（没错，还是福兜）。 这其实是一种社交信号，被猫咪用于加强亲子关系或人宠关系。", "url": "https://www.zhihu.com/question/1926980255471612520/answer/1979679482546771680?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "猪脚饭", "kind": "回答", "title": "可以分享一些关于猫的冷知识吗?", "votes": 5, "comments": 0, "text": "…十一、猫受伤、害怕时也会呼噜 猫的呼噜频率约在25至150Hz之间，该频段被认为可能促进骨骼与组织的修复。 因此猫在受伤、疼痛或紧张时也会打呼噜，呼噜并不只表示愉悦。", "url": "https://www.zhihu.com/question/1948519354682548504/answer/2100242734103663236?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "biokiwi", "kind": "回答", "title": "我家猫咪为什么离我很近的时候会一直呼噜呼噜的,晚上睡觉的时候也是,除非真的睡着了,要不然一直呼噜呼噜?", "votes": 99, "comments": 10, "text": "撸过猫的朋友们肯定都会听到猫咪特有的声音：呼噜呼噜~呼噜呼噜~，这往往表明小猫咪处在一个非常享受、舒服、安心、满足的状态。而这个呼噜声也给撸猫者带来了一种平和的快乐~ 但是，你有想过，这个声音猫咪是怎么发出来的吗？明明人类和其他动物都不会发出这种声音。 其实这个问题爱猫的科学家们早就关注了！早在1833年，生物学家理查德·欧文（Richard Owen）就通过解剖学发现猫科动物（包括老虎、豹子和家猫）是通过舌骨的结构来发出声音，比如狮子的咆哮声，或者小猫的呼噜声，都是来自于这个结构。 而1972年，研究者提出猫猫呼噜声的假说，认为这是一种通过肌肉平稳地收缩与舒张，实现低频呼噜声的发出，也叫做”主动肌肉收缩“假说。但是后来对其他动物的研究发现，大部分动物都是基于空气流动引发肌肉弹动来发出声音的，也叫做”肌弹性-空气动力学“假说。", "url": "https://www.zhihu.com/question/68504519/answer/3282502711?utm_medium=openapi_platform&utm_source=b38f6831b176"}]}}</script>
+  <script type="application/json" id="v20ClarifyData">{
+  "version": 20,
+  "provenance": "追问是 AI 在构建时根据知乎真实回答生成的；你在页面上点的每一步是本地规则在走。",
+  "specificNames": [
+    "Windows",
+    "Mac",
+    "苹果",
+    "联想",
+    "戴尔",
+    "华硕",
+    "惠普",
+    "DeepSeek",
+    "ChatGPT",
+    "北京",
+    "上海",
+    "广州",
+    "杭州",
+    "济南",
+    "哈尔滨"
+  ],
+  "packs": [
+    {
+      "id": "shade",
+      "name": "树荫降温",
+      "covered": true,
+      "triggers": [
+        [
+          "树荫",
+          "凉快"
+        ],
+        [
+          "树荫",
+          "降温"
+        ],
+        [
+          "树荫",
+          "热"
+        ],
+        [
+          "树底下",
+          "凉快"
+        ],
+        [
+          "树底下",
+          "热"
+        ],
+        [
+          "树下",
+          "凉快"
+        ],
+        [
+          "树下",
+          "降温"
+        ],
+        [
+          "树下",
+          "热"
+        ]
+      ],
+      "specific": [
+        "柏油路",
+        "多少度",
+        "香樟",
+        "地表",
+        "地面",
+        "通风",
+        "暴晒处"
+      ],
+      "vagueExamples": [
+        "树底下真的凉快吗",
+        "树荫有用吗",
+        "树下怎么还是热"
+      ],
+      "source": "地表实测：clusters[0] / answers[0,2]；树种通风：clusters[1] / answers[1]；夜间街区：clusters[2] / answers[3]；体感数字谨慎：clusters[3] / answers[4]；三条 refine。",
+      "steps": [
+        {
+          "question": "你说的“凉快”，指的是哪一种？",
+          "slot": "stuck",
+          "options": [
+            {
+              "value": "ground",
+              "label": "地面不烫（柏油路、地砖的温度）",
+              "slots": {
+                "stuck": "想知道地表温度差，不是体感"
+              },
+              "bubble": "明白，是地面",
+              "title": "树荫下的地面比暴晒处凉快多少？"
+            },
+            {
+              "value": "feel",
+              "label": "人站在下面的感觉",
+              "slots": {
+                "stuck": "想区分体感、空气温度和地表温度"
+              },
+              "bubble": "明白，是人的感觉",
+              "title": ""
+            },
+            {
+              "value": "community",
+              "label": "我家小区种了树，还是很热",
+              "slots": {
+                "stuck": "种树后还是闷热，想知道树种和通风的影响"
+              },
+              "bubble": "明白，是小区的闷热",
+              "title": ""
+            },
+            {
+              "value": "why",
+              "label": "只想知道为什么会凉快",
+              "slots": {
+                "stuck": "想用直白的解释理解遮荫和蒸腾"
+              },
+              "bubble": "明白，先说原理",
+              "title": ""
+            }
+          ]
+        },
+        {
+          "question": "什么时候、什么地面？",
+          "slot": "background",
+          "options": [
+            {
+              "value": "noon",
+              "label": "夏天中午的柏油路",
+              "slots": {
+                "background": "夏天中午，柏油路面"
+              },
+              "bubble": "明白，是夏天中午",
+              "title": ""
+            },
+            {
+              "value": "night",
+              "label": "晚上",
+              "slots": {
+                "background": "晚上，关注地面储热和街区散热"
+              },
+              "bubble": "明白，是夜间散热",
+              "title": ""
+            },
+            {
+              "value": "unsure",
+              "label": "不确定",
+              "slots": {
+                "background": "时间和地面材料还不确定"
+              },
+              "bubble": "没关系，先保留这个范围",
+              "title": ""
+            }
+          ]
+        }
+      ],
+      "routes": {
+        "ground": {
+          "noon": "noon",
+          "night": "night",
+          "unsure": "base"
+        },
+        "feel": {
+          "noon": "feel",
+          "night": "night",
+          "unsure": "feel"
+        },
+        "community": {
+          "noon": "community",
+          "night": "night",
+          "unsure": "base"
+        },
+        "why": {
+          "noon": "why",
+          "night": "why",
+          "unsure": "why"
+        }
+      },
+      "defaultLeaf": "base",
+      "leaves": {
+        "noon": {
+          "title": "夏天中午，树荫下的柏油路比暴晒处低多少度？",
+          "background": "夏天中午，柏油路面",
+          "tried": "",
+          "stuck": "想知道地表温度差，不是体感",
+          "bubble": "整理好了，只看地表温差",
+          "land": "夏天中午，树荫下的柏油路比暴晒处低多少度？"
+        },
+        "night": {
+          "title": "城市树荫能让地面降温多少？",
+          "background": "晚上，关注街区储热与散热",
+          "tried": "",
+          "stuck": "夜里的散热不能套用中午的温差",
+          "bubble": "先看已有回答中的街区差异",
+          "land": "城市树荫能让地面降温多少？"
+        },
+        "base": {
+          "title": "城市树荫能让地面降温多少？",
+          "background": "地面材料或时间还不确定",
+          "tried": "",
+          "stuck": "先了解降温范围及其适用条件",
+          "bubble": "先看看已有的比较",
+          "land": "城市树荫能让地面降温多少？"
+        },
+        "feel": {
+          "title": "城市树荫能让地面降温多少？",
+          "background": "人在树荫下活动",
+          "tried": "",
+          "stuck": "想分清体感和地表温度，不能混用数字",
+          "bubble": "体感和地表，分开来看",
+          "land": "城市树荫能让地面降温多少？"
+        },
+        "community": {
+          "title": "小区里种的是香樟，树下为什么还是闷热？",
+          "background": "夏天中午，小区树下；落点以香樟为具体例子",
+          "tried": "",
+          "stuck": "想了解冠下通风差为什么会闷热；树种尚需自己核对",
+          "bubble": "这个落点以香樟为例，请核对树种",
+          "land": "小区里种的是香樟，树下为什么还是闷热？"
+        },
+        "why": {
+          "title": "为什么树底下会比太阳底下凉快？",
+          "background": "想了解树荫降温的基本原理",
+          "tried": "",
+          "stuck": "遮光和蒸腾分别起什么作用",
+          "bubble": "整理好了，先从原理看起",
+          "land": "为什么树底下会比太阳底下凉快？"
+        }
+      }
+    },
+    {
+      "id": "context",
+      "name": "大模型上下文",
+      "covered": true,
+      "triggers": [
+        [
+          "大模型"
+        ],
+        [
+          "上下文"
+        ],
+        [
+          "AI",
+          "记忆"
+        ],
+        [
+          "AI",
+          "忘"
+        ],
+        [
+          "聊天",
+          "记住"
+        ],
+        [
+          "模型",
+          "记忆"
+        ]
+      ],
+      "specific": [
+        "窗口",
+        "上次聊天",
+        "前面说过",
+        "模型本身",
+        "大白话",
+        "前面内容",
+        "Engram",
+        "MemT",
+        "RSIModel"
+      ],
+      "vagueExamples": [
+        "大模型怎么记东西",
+        "AI记忆有用吗",
+        "上下文是什么"
+      ],
+      "source": "内部记忆：clusters[0] / answers[1,2,4]；管理窗口：clusters[1] / answers[3]；参数、外部、混合综述：clusters[2] / answers[0]；三条 refine。",
+      "steps": [
+        {
+          "question": "你想弄清的是哪一种“记住”？",
+          "slot": "stuck",
+          "options": [
+            {
+              "value": "forget",
+              "label": "同一段对话，聊久了就忘",
+              "slots": {
+                "stuck": "同一段对话中的历史信息为什么会丢失"
+              },
+              "bubble": "明白，是聊久了会忘",
+              "title": ""
+            },
+            {
+              "value": "across",
+              "label": "新开一次聊天，还记得上次的事",
+              "slots": {
+                "stuck": "想区分产品外部存储和模型本身记忆"
+              },
+              "bubble": "明白，是跨次聊天",
+              "title": ""
+            },
+            {
+              "value": "inside",
+              "label": "模型内部的记忆，和外部管理有什么区别",
+              "slots": {
+                "stuck": "想了解内部、外部和混合记忆路线的取舍"
+              },
+              "bubble": "明白，比较几条路线",
+              "title": ""
+            }
+          ]
+        },
+        {
+          "question": "你更想从哪个角度看？",
+          "slot": "background",
+          "options": [
+            {
+              "value": "plain",
+              "label": "先用大白话理解聊天记录",
+              "slots": {
+                "background": "先理解聊天记录如何进入上下文"
+              },
+              "bubble": "先用大白话",
+              "title": ""
+            },
+            {
+              "value": "window",
+              "label": "看窗口、截断和压缩",
+              "slots": {
+                "background": "关注有限窗口如何保留和找回历史"
+              },
+              "bubble": "先看窗口的限制",
+              "title": ""
+            },
+            {
+              "value": "routes",
+              "label": "比较内部记忆、外部检索与混合路线",
+              "slots": {
+                "background": "比较不同记忆路线，而不是假设只有一种"
+              },
+              "bubble": "把几条路线摆在一起",
+              "title": ""
+            }
+          ]
+        }
+      ],
+      "routes": {
+        "forget": {
+          "plain": "plain",
+          "window": "forget",
+          "routes": "window"
+        },
+        "across": {
+          "plain": "across",
+          "window": "external",
+          "routes": "external"
+        },
+        "inside": {
+          "plain": "plain",
+          "window": "window",
+          "routes": "inside"
+        }
+      },
+      "defaultLeaf": "inside",
+      "leaves": {
+        "plain": {
+          "title": "用大白话讲，AI 聊天时是怎么记得前面内容的？",
+          "background": "想先理解一次聊天的上下文",
+          "tried": "",
+          "stuck": "希望用大白话说明，不先堆术语",
+          "bubble": "整理好了，先讲大白话",
+          "land": "用大白话讲，AI 聊天时是怎么记得前面内容的？"
+        },
+        "forget": {
+          "title": "和 AI 聊久了，它为什么会忘记前面说过的话？",
+          "background": "和 AI 在同一段对话中聊了很久",
+          "tried": "",
+          "stuck": "为什么前面的内容会被截断或压缩",
+          "bubble": "整理好了，看看为什么会忘",
+          "land": "和 AI 聊久了，它为什么会忘记前面说过的话？"
+        },
+        "window": {
+          "title": "大模型是怎么记住上下文的？",
+          "background": "关注有限窗口的截断、压缩与检索",
+          "tried": "",
+          "stuck": "窗口管理和模型内部记忆是什么关系",
+          "bubble": "先看几条路线的区别",
+          "land": "大模型是怎么记住上下文的？"
+        },
+        "across": {
+          "title": "我用的 AI 助手能记住上次聊天，这是模型本身记住的吗？",
+          "background": "AI 助手在新聊天中还记得上次的信息",
+          "tried": "",
+          "stuck": "这是产品外部存储，还是模型本身记住了",
+          "bubble": "先区分产品和模型",
+          "land": "我用的 AI 助手能记住上次聊天，这是模型本身记住的吗？"
+        },
+        "external": {
+          "title": "我用的 AI 助手能记住上次聊天，这是模型本身记住的吗？",
+          "background": "关注跨次聊天与外部检索",
+          "tried": "",
+          "stuck": "外部存储如何与上下文配合",
+          "bubble": "整理好了，看看外部记忆",
+          "land": "我用的 AI 助手能记住上次聊天，这是模型本身记住的吗？"
+        },
+        "inside": {
+          "title": "大模型是怎么记住上下文的？",
+          "background": "比较参数化、外部和混合记忆",
+          "tried": "",
+          "stuck": "不同路线分别存在哪里、代价是什么",
+          "bubble": "整理好了，对照几条路线",
+          "land": "大模型是怎么记住上下文的？"
+        }
+      }
+    },
+    {
+      "id": "purr",
+      "name": "猫打呼噜",
+      "covered": true,
+      "triggers": [
+        [
+          "猫",
+          "呼噜"
+        ],
+        [
+          "猫",
+          "咕噜"
+        ],
+        [
+          "猫",
+          "打鼾"
+        ],
+        [
+          "猫咪",
+          "响"
+        ],
+        [
+          "猫",
+          "声音"
+        ]
+      ],
+      "specific": [
+        "被摸",
+        "自己趴着",
+        "生病以后",
+        "哪里发",
+        "喉咙",
+        "睡觉打鼾",
+        "食欲",
+        "受伤"
+      ],
+      "vagueExamples": [
+        "猫呼噜是好不好",
+        "猫怎么总呼噜",
+        "猫打呼噜有用吗"
+      ],
+      "source": "放松亲近：clusters[0] / answers[4,2]；疼痛紧张例外：clusters[1] / answers[1,3]；睡觉打鼾：clusters[2] / answers[0]；发声：answers[2,4]；三条 refine。",
+      "steps": [
+        {
+          "question": "你想分清哪种情况？",
+          "slot": "stuck",
+          "options": [
+            {
+              "value": "relax",
+              "label": "被摸或趴着时呼噜，是开心吗",
+              "slots": {
+                "stuck": "想比较被摸和自己趴着时的信号"
+              },
+              "bubble": "明白，是放松时的声音",
+              "title": ""
+            },
+            {
+              "value": "ill",
+              "label": "生病、不舒服的时候也在呼噜",
+              "slots": {
+                "stuck": "担心呼噜也可能表示疼痛或紧张"
+              },
+              "bubble": "先记下不舒服的情况",
+              "title": ""
+            },
+            {
+              "value": "sound",
+              "label": "想知道声音从哪里来，或是不是打鼾",
+              "slots": {
+                "stuck": "想区分呼噜的发声机制和睡觉打鼾"
+              },
+              "bubble": "明白，先分清声音",
+              "title": ""
+            }
+          ]
+        },
+        {
+          "question": "再确认一下，最贴近的是？",
+          "slot": "background",
+          "options": [
+            {
+              "value": "touch",
+              "label": "被摸、靠近人，或者自己趴着",
+              "slots": {
+                "background": "被摸、靠近主人或自己趴着时发声"
+              },
+              "bubble": "记下这个场景了",
+              "title": ""
+            },
+            {
+              "value": "sick",
+              "label": "生病后一直响，精神或食欲也要观察",
+              "slots": {
+                "background": "生病以后一直呼噜，需观察精神和食欲"
+              },
+              "bubble": "别只凭呼噜判断是否舒服",
+              "title": ""
+            },
+            {
+              "value": "throat",
+              "label": "想听发声原理；睡觉的鼾声要分开看",
+              "slots": {
+                "background": "想了解喉部振动，并区分睡眠打鼾"
+              },
+              "bubble": "呼噜和打鼾要分开看",
+              "title": ""
+            }
+          ]
+        }
+      ],
+      "routes": {
+        "relax": {
+          "touch": "relax",
+          "sick": "ill",
+          "throat": "mechanism"
+        },
+        "ill": {
+          "touch": "caution",
+          "sick": "ill",
+          "throat": "caution"
+        },
+        "sound": {
+          "touch": "base",
+          "sick": "caution",
+          "throat": "snore"
+        }
+      },
+      "defaultLeaf": "base",
+      "leaves": {
+        "relax": {
+          "title": "猫被摸的时候呼噜，和自己趴着呼噜，意思一样吗？",
+          "background": "猫被摸、靠近主人或自己趴着时呼噜",
+          "tried": "",
+          "stuck": "想比较亲近信号与放松状态",
+          "bubble": "整理好了，比较两种场景",
+          "land": "猫被摸的时候呼噜，和自己趴着呼噜，意思一样吗？"
+        },
+        "ill": {
+          "title": "我家猫生病以后一直呼噜，是不是很难受？",
+          "background": "猫生病以后一直呼噜",
+          "tried": "",
+          "stuck": "想结合精神、食欲和呼吸判断不适",
+          "bubble": "呼噜不一定表示舒服",
+          "land": "我家猫生病以后一直呼噜，是不是很难受？"
+        },
+        "mechanism": {
+          "title": "猫呼噜的声音是从身体哪里发出来的？",
+          "background": "想了解正常呼噜的发声",
+          "tried": "",
+          "stuck": "声音在身体哪里产生",
+          "bubble": "整理好了，先看发声原理",
+          "land": "猫呼噜的声音是从身体哪里发出来的？"
+        },
+        "snore": {
+          "title": "猫呼噜的声音是从身体哪里发出来的？",
+          "background": "想看呼噜的发声原理；睡眠打鼾是另一回事",
+          "tried": "",
+          "stuck": "不要把睡眠中气道杂音等同于正常呼噜",
+          "bubble": "先讲呼噜，打鼾另看原回答",
+          "land": "猫呼噜的声音是从身体哪里发出来的？"
+        },
+        "caution": {
+          "title": "为什么猫会打呼噜？",
+          "background": "呼噜时的身体状态尚需确认",
+          "tried": "",
+          "stuck": "放松和疼痛都可能呼噜，不能只凭声音判断",
+          "bubble": "先把正常情况和例外分开",
+          "land": "为什么猫会打呼噜？"
+        },
+        "base": {
+          "title": "为什么猫会打呼噜？",
+          "background": "发声场景还不确定",
+          "tried": "",
+          "stuck": "先区分放松、紧张和睡觉打鼾",
+          "bubble": "先看看几种不同情况",
+          "land": "为什么猫会打呼噜？"
+        }
+      }
+    },
+    {
+      "id": "computer",
+      "name": "电脑卡",
+      "covered": false,
+      "triggers": [
+        [
+          "电脑",
+          "卡"
+        ],
+        [
+          "笔记本",
+          "卡"
+        ],
+        [
+          "Mac",
+          "卡"
+        ],
+        [
+          "电脑",
+          "慢"
+        ],
+        [
+          "电脑",
+          "卡顿"
+        ]
+      ],
+      "specific": [
+        "任务管理器",
+        "内存占用",
+        "错误代码"
+      ],
+      "vagueExamples": [
+        "电脑好卡怎么办",
+        "笔记本好卡"
+      ],
+      "land": null,
+      "titleTemplate": "{device}{timing}，{triedTitle}，还能怎么排查？",
+      "stuckTemplate": "电脑还是卡，不知道下一步查什么",
+      "steps": [
+        {
+          "question": "什么设备？",
+          "slot": "background",
+          "options": [
+            {
+              "value": "0",
+              "label": "Windows 笔记本",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "Windows 台式",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "Mac",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "3",
+              "label": "不确定",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "device"
+        },
+        {
+          "question": "什么时候最卡？",
+          "slot": "background",
+          "options": [
+            {
+              "value": "0",
+              "label": "开机后一直卡",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "打开某个软件或游戏时卡",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "用久了越来越卡",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "3",
+              "label": "突然变卡",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "timing"
+        },
+        {
+          "question": "你已经试过什么？（可多选）",
+          "slot": "tried",
+          "options": [
+            {
+              "value": "0",
+              "label": "重启过",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "清过垃圾或卸过软件",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "看过任务管理器",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "3",
+              "label": "都没试",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "tried",
+          "multiple": true
+        }
+      ]
+    },
+    {
+      "id": "weight",
+      "name": "减肥",
+      "covered": false,
+      "triggers": [
+        [
+          "减肥"
+        ],
+        [
+          "减重"
+        ],
+        [
+          "瘦身"
+        ],
+        [
+          "减脂"
+        ],
+        [
+          "想",
+          "瘦"
+        ]
+      ],
+      "specific": [
+        "公斤",
+        "千卡",
+        "体脂率"
+      ],
+      "vagueExamples": [
+        "减肥怎么办",
+        "想减肥"
+      ],
+      "land": null,
+      "titleTemplate": "{context}，想{goal}，{triedTitle}，该如何调整？",
+      "stuckTemplate": "不知道现有做法是否适合自己的情况",
+      "steps": [
+        {
+          "question": "你现在的生活场景？",
+          "slot": "background",
+          "options": [
+            {
+              "value": "0",
+              "label": "久坐上班",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "在校生活",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "作息不规律",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "3",
+              "label": "不确定",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "context"
+        },
+        {
+          "question": "最想改善什么？",
+          "slot": "stuck",
+          "options": [
+            {
+              "value": "0",
+              "label": "调整饮食习惯",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "建立运动习惯",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "理解体重变化",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "goal"
+        },
+        {
+          "question": "已经试过什么？",
+          "slot": "tried",
+          "options": [
+            {
+              "value": "0",
+              "label": "调整过饮食",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "运动过一阵",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "记录过体重",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "3",
+              "label": "还没开始",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "tried"
+        }
+      ]
+    },
+    {
+      "id": "job",
+      "name": "换工作",
+      "covered": false,
+      "triggers": [
+        [
+          "换工作"
+        ],
+        [
+          "跳槽"
+        ],
+        [
+          "换岗"
+        ],
+        [
+          "换行"
+        ],
+        [
+          "换职业"
+        ]
+      ],
+      "specific": [
+        "offer",
+        "薪资",
+        "通勤",
+        "竞业"
+      ],
+      "vagueExamples": [
+        "想换工作",
+        "跳槽好不好"
+      ],
+      "land": null,
+      "titleTemplate": "{context}，想{goal}，{triedTitle}，该怎么决定？",
+      "stuckTemplate": "缺少比较现状与新机会的判断标准",
+      "steps": [
+        {
+          "question": "你目前在什么阶段？",
+          "slot": "background",
+          "options": [
+            {
+              "value": "0",
+              "label": "刚开始工作",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "工作几年了",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "正在求职",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "3",
+              "label": "暂时待业",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "context"
+        },
+        {
+          "question": "最想通过换工作改变什么？",
+          "slot": "stuck",
+          "options": [
+            {
+              "value": "0",
+              "label": "改善成长空间",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "调整工作节奏",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "换一个方向",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "3",
+              "label": "还没想清楚",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "goal"
+        },
+        {
+          "question": "已经做过什么？",
+          "slot": "tried",
+          "options": [
+            {
+              "value": "0",
+              "label": "梳理过现岗位",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "1",
+              "label": "看过招聘信息",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "2",
+              "label": "投过简历或面试过",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            },
+            {
+              "value": "3",
+              "label": "还没行动",
+              "slots": {},
+              "bubble": "记下了，继续确认",
+              "title": ""
+            }
+          ],
+          "key": "tried"
+        }
+      ]
+    }
+  ],
+  "fallback": {
+    "id": "general",
+    "name": "通用追问",
+    "covered": false,
+    "land": null,
+    "titleTemplate": "{original}（{background}）",
+    "steps": [
+      {
+        "question": "这件事关于谁、在什么情况下？",
+        "slot": "background",
+        "options": []
+      },
+      {
+        "question": "你最想要的结果是什么？",
+        "slot": "stuck",
+        "options": []
+      },
+      {
+        "question": "你已经试过或想过什么？",
+        "slot": "tried",
+        "options": []
+      }
+    ]
+  }
+}</script>
   <script>
     (() => {
       const v17Form = document.querySelector('#searchForm');
@@ -1598,6 +2676,245 @@
       let v19Current = null;
       let v19FlashTimer = 0;
       let v19CopyTimer = 0;
+      // v20: local rules and build-time authored trees; no model or network calls.
+      const v20Data = JSON.parse(document.querySelector('#v20ClarifyData').textContent);
+      const v20Card = document.querySelector('#clarifyCard');
+      const v20Draft = document.querySelector('#askDraft');
+      const v20DraftHome = document.createComment('v20 original askDraft position');
+      v20Draft.before(v20DraftHome);
+      const v20Bypass = new Set();
+      let v20State = 'idle';
+      let v20Session = null;
+      let v20Origin = null;
+      let v20EditOnce = false;
+      function v20Normalize(text) {
+        return String(text).normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu, '');
+      }
+      function v20Matches(text, pack) {
+        const q = v20Normalize(text);
+        return pack.triggers.some(group => group.every(word => q.includes(v20Normalize(word))));
+      }
+      function v20Score(text) {
+        const q = v20Normalize(text);
+        if (!q) return 0;
+        let score = 0;
+        if (v20Data.packs.some(pack => v20Matches(q, pack) && !pack.specific.some(word => q.includes(v20Normalize(word))))) score += 2;
+        if (/怎么办|怎么|好不好|有用吗|真的.*吗|要不要|想[\p{L}]|推荐/u.test(q)) score += 1;
+        if (Array.from(q).length <= 10) score += 1;
+        if ([...Object.keys(v19Real), ...Object.keys(v19Refined)].some(text => v20Normalize(text) === q)) score -= 2;
+        if (/\d/u.test(q) || v20Data.specificNames.some(word => q.includes(v20Normalize(word)))) score -= 1;
+        return score;
+      }
+      function v20SetState(state) { v20State = state; v20Card.dataset.state = state; }
+      function v20Bubble(text) {
+        window.clearTimeout(v17BubbleTimer);
+        v17LandingBubble = text;
+        v17SetBubble(text);
+      }
+      function v20RestoreDraft() { v20DraftHome.after(v20Draft); v20Draft.hidden = true; }
+      function v20Close() {
+        v20Card.hidden = true;
+        v20RestoreDraft();
+        v20SetState('idle');
+        v20Bubble('');
+      }
+      function v20ChoosePack(text) {
+        return v20Data.packs.find(pack => pack.covered && v20Matches(text, pack)) ||
+          v20Data.packs.find(pack => !pack.covered && v20Matches(text, pack)) || v20Data.fallback;
+      }
+      function v20Compose() {
+        const s = v20Session, pack = s.pack;
+        const slots = { background: '', tried: '', stuck: '' };
+        const values = {};
+        let title = s.original;
+        s.answers.forEach((answer, index) => {
+          if (!answer) return;
+          const step = pack.steps[index];
+          if (answer.custom !== undefined) {
+            slots[step.slot] = [slots[step.slot], answer.custom].filter(Boolean).join('；');
+            if (step.key) values[step.key] = answer.custom;
+          } else {
+            const selected = step.options.filter(option => answer.values.includes(option.value));
+            const value = selected.map(option => option.label).join('、');
+            if (step.key) values[step.key] = value;
+            if (!pack.covered) slots[step.slot] = [slots[step.slot], value].filter(Boolean).join('，');
+            selected.forEach(option => {
+              Object.assign(slots, option.slots);
+              if (option.title) title = option.title;
+            });
+          }
+        });
+        let land = null, bubble = '整理好了，拿去知乎问';
+        if (pack.covered && s.step >= pack.steps.length) {
+          const first = s.answers[0]?.values?.[0], second = s.answers[1]?.values?.[0];
+          const id = pack.routes[first]?.[second] || pack.defaultLeaf;
+          const leaf = pack.leaves[id];
+          title = leaf.title; land = leaf.land; bubble = leaf.bubble;
+          // Answered slots win; prewritten leaf text fills only remaining gaps.
+          for (const key of Object.keys(slots)) if (!slots[key]) slots[key] = leaf[key];
+        } else if (!pack.covered && pack.id !== 'general') {
+          values.triedTitle = values.tried ? `已尝试：${values.tried}` : '尝试情况待补充';
+          title = pack.titleTemplate.replace(/\{(\w+)\}/g, (_, key) => values[key] || '（待补充）');
+          if (!slots.stuck) slots.stuck = pack.stuckTemplate;
+        } else if (pack.id === 'general') {
+          title = s.original + (slots.background ? `（${slots.background}）` : '');
+        }
+        s.result = { title, ...slots, land, bubble };
+        return s.result;
+      }
+      function v20Preview() {
+        const result = v20Compose();
+        for (const key of ['title', 'background', 'tried', 'stuck']) {
+          const node = document.querySelector(`#clarify-${key}`);
+          node.textContent = result[key] || '待补充（可以跳过）';
+          node.classList.toggle('is-filled', Boolean(result[key]));
+        }
+      }
+      function v20Button(text, handler, primary = false) {
+        const node = v17Element('button', primary ? 'feedback-button' : 'text-action', text);
+        node.type = 'button'; node.addEventListener('click', handler); return node;
+      }
+      function v20Advance(answer) {
+        const s = v20Session;
+        s.answers[s.step] = answer;
+        const step = s.pack.steps[s.step];
+        const option = step.options.find(item => answer.values?.includes(item.value));
+        s.step += 1;
+        v20Preview();
+        v20Bubble(answer.custom !== undefined ? '原样记下了，不会理解或改变后续追问' : option?.bubble || '这题先留空，也可以继续');
+        v20RenderStep();
+      }
+      function v20RenderStep() {
+        const s = v20Session;
+        const prompt = document.querySelector('#clarifyQuestion');
+        const options = document.querySelector('#clarifyOptions');
+        const entry = document.querySelector('#clarifyEntry');
+        const actions = document.querySelector('#clarifyActions');
+        options.replaceChildren(); actions.replaceChildren(); entry.replaceChildren();
+        v20Preview();
+        if (s.step >= s.pack.steps.length) {
+          v20SetState('ready');
+          prompt.textContent = '问题整理好了';
+          document.querySelector('#clarifyProgress').textContent = `${s.pack.steps.length} / ${s.pack.steps.length}`;
+          const result = s.result;
+          v20Bubble(result.bubble);
+          if (result.land !== null) {
+            actions.append(v20Button('用这个问题搜', () => {
+              v20Origin = v20Snapshot();
+              v20Close(); v20SetState('searching'); v19Search(result.land);
+            }, true));
+            actions.append(v20Button('改一下再搜', () => {
+              v20Origin = v20Snapshot(); v20EditOnce = true; v20Close(); v17FillQuestion(result.title);
+            }));
+            actions.append(v17Element('p', 'clarify-hint', '知乎上有 5 条回答正好对上这个问法'));
+          } else {
+            const link = v17Element('a', 'feedback-button', '去知乎搜这个问题 ↗');
+            link.href = v17SearchUrl(result.title); link.target = '_blank'; link.rel = 'noopener noreferrer';
+            link.addEventListener('click', () => { v20Origin = v20Snapshot(); v20SetState('exported'); v20Bubble('整理好了，拿去知乎问'); });
+            actions.append(link, v20Button('整理成知乎提问', () => {
+              v20Origin = v20Snapshot(); v20SetState('exported');
+              document.querySelector('#clarifyDraftHost').append(v20Draft);
+              v19ShowDraft(''); v20Bubble('整理好了，拿去知乎问');
+            }));
+            actions.append(v17Element('p', 'clarify-hint', '本页没有这个问题的预取回答；标题可以再改改。'));
+          }
+          if (s.answers.some(a => a?.custom !== undefined)) actions.append(v17Element('p', 'clarify-hint', '自己写的内容仅原样填入槽位，不改变预写落点；请核对标题是否贴合。'));
+        } else {
+          v20SetState('clarifying');
+          const step = s.pack.steps[s.step];
+          document.querySelector('#clarifyProgress').textContent = `${s.step + 1} / ${s.pack.steps.length}`;
+          prompt.textContent = step.question;
+          const selected = new Set();
+          for (const option of step.options) {
+            const button = v20Button(option.label, () => {
+              if (!step.multiple) { v20Advance({ values: [option.value] }); return; }
+              if (selected.has(option.value)) selected.delete(option.value);
+              else {
+                if (option.label === '都没试') selected.clear();
+                else step.options.filter(o => o.label === '都没试').forEach(o => selected.delete(o.value));
+                selected.add(option.value);
+              }
+              [...options.children].forEach((node, i) => node.setAttribute('aria-pressed', String(selected.has(step.options[i].value))));
+              s.answers[s.step] = { values: [...selected] }; v20Preview();
+            });
+            button.className = 'clarify-option';
+            if (step.multiple) button.setAttribute('aria-pressed', 'false');
+            options.append(button);
+          }
+          const input = document.createElement('input');
+          input.type = 'text'; input.id = 'clarifyOwn'; input.maxLength = 300;
+          const label = v17Element('label', '', step.options.length ? '都不是，我自己写' : '自己写一句');
+          label.htmlFor = input.id; input.placeholder = '原文填入，不作理解';
+          input.addEventListener('input', () => {
+            s.answers[s.step] = input.value.trim() ? { custom: input.value } : null; v20Preview();
+          });
+          const own = () => { if (input.value.trim()) v20Advance({ custom: input.value }); else input.focus(); };
+          input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); own(); } });
+          entry.append(label, input, v20Button('记下这句，继续', own));
+          if (step.multiple) actions.append(v20Button('选好了，继续', () => v20Advance({ values: [...selected] }), true));
+          actions.append(v20Button('跳过这一题', () => v20Advance({ values: [] })));
+        }
+        prompt.focus({ preventScroll: true });
+      }
+      function v20Snapshot() {
+        return { original: v20Session.original, result: { ...v20Session.result }, searched: false,
+          summary: v20Session.pack.steps.map((step, index) => {
+            const answer = v20Session.answers[index];
+            const text = answer?.custom ?? step.options.filter(o => answer?.values?.includes(o.value)).map(o => o.label).join('、');
+            return `${step.question}：${text || '跳过'}`;
+          }) };
+      }
+      function v20Open(text) {
+        v20RestoreDraft(); v20Origin = null;
+        v20Session = { original: text, pack: v20ChoosePack(text), step: 0, answers: [], result: null };
+        document.querySelector('#clarifyScope').textContent = v20Session.pack.covered ? '' : '这个话题本页没有预取回答，整理好后可以去知乎搜或直接提问';
+        v20Card.hidden = false; v20Bubble('先问你两句'); v20RenderStep();
+      }
+      function v20SkipOriginal() {
+        const text = v20Session.original;
+        v20Bypass.add(v20Normalize(text)); v20Origin = null; v20Session = null;
+        v20Close(); v19Search(text);
+      }
+      document.querySelector('#clarifySkip').addEventListener('click', v20SkipOriginal);
+      document.querySelector('#clarifyClose').addEventListener('click', () => { v20Close(); v17Question.focus(); });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !v20Card.hidden) { event.preventDefault(); v20Close(); v17Question.focus(); }
+      });
+      // Capture phase blocks BOTH original submit listeners, including engine beginSearch.
+      v17Form.addEventListener('submit', event => {
+        const text = v17Question.value.trim();
+        if (composing || !text) return;
+        if (document.body.dataset.view !== 'results' && !v20EditOnce && !v20Bypass.has(v20Normalize(text)) && v20Score(text) >= 2) {
+          event.preventDefault(); event.stopImmediatePropagation(); v20Open(text); return;
+        }
+        v20EditOnce = false;
+        v20Card.hidden = true; v20RestoreDraft();
+        if (v20Origin) v20Origin.searched = true;
+        v20SetState('searching');
+      }, true);
+      v17Question.addEventListener('input', () => {
+        if (!v20Card.hidden) { v20Close(); v20Session = null; v20Origin = null; }
+      });
+      document.querySelector('#brandHome').addEventListener('click', () => {
+        v20Close(); v20Session = null; v20Origin = null; v20EditOnce = false;
+      });
+      v17Mascot.addEventListener('click', event => {
+        if (!v20Card.hidden) { event.preventDefault(); event.stopImmediatePropagation(); }
+      }, true);
+      const v20BubbleObserver = new MutationObserver(() => {
+        if (!v20Card.hidden && v17LandingBubble) v17SetBubble(v17LandingBubble);
+        if (v20State === 'searching' && document.body.dataset.searchPhase === 'ready') v20SetState('idle');
+      });
+      v20BubbleObserver.observe(v17Mascot, { attributes: true, attributeFilter: ['data-state'] });
+      function v20AddResultsNote() {
+        if (!v20Origin) return;
+        const details = v17Element('details', 'clarify-origin');
+        details.append(v17Element('summary', '', `由‘${v20Origin.original}’整理而来 · 查看整理过程`));
+        const body = v17Element('span', 'clarify-summary', v20Origin.summary.join('\n'));
+        body.append(v17Element('span', 'clarify-summary', v20Data.provenance));
+        details.append(body); document.querySelector('#resultsNote').append(details);
+      }
+
       function v19SafeUrl(url) {
         return /^https:\/\/(www|zhuanlan)\.zhihu\.com\//.test(url) ? url : v17SearchUrl(v17ResultsQuestion.textContent);
       }
@@ -1719,6 +3036,7 @@
         document.querySelector('#ruler').hidden = !set;
         if (!set) {
           document.querySelector('#resultsNote').textContent = '本页只预取了 3 个问题的真实知乎搜索结果，这个问题不在其中';
+          v20AddResultsNote();
           document.querySelector('#resultsCount').textContent = '演示暂未接入该问题';
           document.querySelector('#resultsTag').textContent = '未接入';
           document.querySelector('#premiseEyebrow').textContent = '没有可用的数据';
@@ -1735,6 +3053,7 @@
         const order = refined ? refined.order : set.answers.map((_, index) => index);
         const stanceOf = index => (set.clusters.find(cluster => cluster.answers.includes(index)) || {}).short;
         document.querySelector('#resultsNote').textContent = `知乎搜索真实结果，${set.fetched} 构建时预取；AI 归纳基于这些回答预先生成`;
+        v20AddResultsNote();
         document.querySelector('#resultsCount').textContent = `找到 ${set.answers.length} 条相关回答和文章`;
         document.querySelector('#resultsTag').textContent = '真实数据';
         whyBtn.hidden = false;
@@ -1787,6 +3106,20 @@
         window.scrollTo({ top: 0, behavior: 'auto' });
       }
       function v19BuildDraft(reason) {
+        if (v20Origin) {
+          const result = v20Origin.result;
+          const current = v19Current;
+          let tried = result.tried || '（写下已经试过或想过什么）';
+          if (v20Origin.searched && current) {
+            const set = current.set;
+            tried += set
+              ? `；在知乎搜索了“${current.baseQuery}”，看了 ${set.answers.length} 条相关内容。`
+              : `；在知乎搜索了“${current.query}”，没有找到直接相关的回答。`;
+          }
+          return [`标题：${v20Origin.searched && current ? current.query : result.title}`, '',
+            `背景：${result.background || '（写下时间、地点、对象和场景）'}`, '',
+            `我试过：${tried}`, '', `卡在哪里：${result.stuck || '（具体说说哪一点没想通）'}`].join('\n');
+        }
         const current = v19Current || { query: v17ResultsQuestion.textContent };
         const set = current.set;
         const closest = set ? (current.refined ? current.refined.order[0] : set.closest) : 0;
