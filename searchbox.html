@@ -865,6 +865,107 @@
       .settings-btn:focus-visible, .send-mini:focus-visible, .suggestion-chip:focus-visible, .feedback-button:focus-visible { outline: 2px solid Highlight; }
       .send-mini, .feedback-button { border: 1px solid ButtonText; }
     }
+    /* v19: layered results, two-step ruler, disagreement map, refine loop, ask draft */
+    :root { --ease-out-strong: cubic-bezier(.23, 1, .32, 1); --agree: #17714A; --agree-bg: rgba(23, 113, 74, .09); --contest: #A3470A; --contest-bg: rgba(163, 71, 10, .09); }
+    @media (prefers-color-scheme: dark) { :root { --agree: #5FD39B; --agree-bg: rgba(95, 211, 155, .12); --contest: #FFA766; --contest-bg: rgba(255, 167, 102, .12); } }
+    .results-content.is-ready .v19-stage, .why-section.is-open .v19-why {
+      animation: v19-rise 280ms var(--ease-out-strong) backwards;
+      animation-delay: calc(var(--i, 0) * 60ms);
+    }
+    @keyframes v19-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .ruler { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; color: var(--muted); font-size: 13px; font-weight: 550; }
+    .ruler-step { display: inline-flex; align-items: center; gap: 7px; transition: color 200ms var(--ease-out); }
+    .ruler-step + .ruler-step::before { width: 28px; height: 2px; margin-right: 3px; border-radius: 2px; background: linear-gradient(90deg, var(--accent) 50%, var(--border) 50%) 100% 0 / 200% 100%; content: ""; transition: background-position 320ms var(--ease-out-strong); }
+    .ruler.is-step2 .ruler-step + .ruler-step::before { background-position: 0 0; }
+    .ruler-num { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid var(--border); border-radius: 50%; font-size: 11px; font-weight: 700; transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out); }
+    .ruler-step.is-current, .ruler-step.is-done { color: var(--ink); }
+    .ruler-step.is-current .ruler-num, .ruler-step.is-done .ruler-num { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+    .premise-card { padding: 20px 24px; border: 1px solid rgba(var(--accent-rgb), .22); border-radius: 18px; background: rgba(var(--accent-rgb), .05); }
+    .premise-verdict { margin: 0 0 8px; color: var(--ink); font-size: 20px; font-weight: 650; line-height: 1.4; }
+    .premise-text { max-width: 760px; margin: 0; color: var(--ink); font-size: 16px; line-height: 1.8; }
+    .premise-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .premise-card.is-confirmed .premise-actions { display: none; }
+    .why-section { margin-top: 14px; }
+    .why-section .ai-card { border-left-width: 1px; }
+    .ai-card .ai-conclusion { max-width: 860px; margin: 0; color: var(--ink); font-size: 21px; font-weight: 650; line-height: 1.55; outline: none; }
+    .ai-points { display: grid; gap: 12px; max-width: 860px; margin: 16px 0 0; padding: 0; list-style: none; counter-reset: point; }
+    .ai-points li { position: relative; padding-left: 30px; color: var(--ink); font-size: 16px; line-height: 1.8; counter-increment: point; }
+    .ai-points li::before { position: absolute; top: 4px; left: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: rgba(var(--accent-rgb), .12); color: var(--accent-link); font-size: 12px; font-weight: 700; line-height: 1; content: counter(point); }
+    .ai-caveat { max-width: 860px; margin: 14px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-soft); color: var(--muted); font-size: 14px; line-height: 1.7; }
+    .section-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 12px; }
+    .section-head h3, .related-section h3, .search-feedback h3 { margin: 0; color: var(--ink); font-size: 17px; font-weight: 650; line-height: 1.4; }
+    .section-sub { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .map-section { margin-top: 24px; }
+    .map-summary { display: grid; gap: 8px; margin-bottom: 12px; }
+    .map-line { display: flex; gap: 10px; margin: 0; padding: 10px 14px; border-radius: 12px; font-size: 15px; line-height: 1.7; }
+    .map-line b { margin-right: 8px; font-weight: 650; }
+    .map-line.is-agree { background: var(--agree-bg); }
+    .map-line.is-agree b, .map-line.is-agree .map-mark { color: var(--agree); }
+    .map-line.is-contested { background: var(--contest-bg); }
+    .map-line.is-contested b, .map-line.is-contested .map-mark { color: var(--contest); }
+    .map-mark { flex: none; font-weight: 700; }
+    .map-clusters { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .cluster { display: flex; flex-direction: column; min-width: 0; padding: 15px 16px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card-surface); }
+    .cluster-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .cluster-kind { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .cluster-kind.kind-consensus { background: var(--agree-bg); color: var(--agree); }
+    .cluster-kind.kind-contested { background: var(--contest-bg); color: var(--contest); }
+    .cluster-kind.kind-nuance, .cluster-kind.kind-weak { background: var(--chip-surface); color: var(--muted); }
+    .cluster-count { color: var(--muted); font-size: 12px; }
+    .cluster-stance { margin: 0 0 4px; color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.5; }
+    .cluster-note { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .cluster-bar { height: 6px; margin-top: auto; overflow: hidden; border-radius: 3px; background: var(--chip-surface); }
+    .cluster-bar span { display: block; height: 100%; border-radius: 3px; background: var(--accent); transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform 560ms var(--ease-out-strong); transition-delay: calc(120ms + var(--i, 0) * 70ms); }
+    .why-section:not(.is-open) .cluster-bar span { transform: scaleX(0); transition: none; }
+    .cluster-votes { margin: 6px 0 4px; color: var(--muted); font-size: 12px; }
+    .cluster-rep { display: inline-flex; align-items: center; min-height: 36px; color: var(--accent-link); font-size: 13px; font-weight: 550; text-decoration: none; }
+    .cluster-rep:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .answers-section { margin-top: 28px; }
+    .answer-card { scroll-margin-top: calc(150px + env(safe-area-inset-top)); transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+    .answer-card.is-flash { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .14); }
+    .answer-title { margin: 0 0 6px; color: var(--ink); font-size: 15px; font-weight: 650; line-height: 1.5; }
+    .answer-text { font-size: 16px; line-height: 1.8; }
+    .answer-stance { flex: none; margin-left: auto; padding: 2px 8px; border-radius: 999px; background: var(--chip-surface); color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .answer-kind { color: var(--muted); font-size: 12px; }
+    .related-chip:active, .stuck-option:active, .feedback-button:active { transform: scale(.97); }
+    .stuck-label { width: 100%; margin: 4px 0 2px; color: var(--ink); font-size: 14px; }
+    .stuck-options { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+    .stuck-option { min-height: 40px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--card-surface); color: var(--ink); font: 500 14px/1.3 var(--font-sans); cursor: pointer; touch-action: manipulation; transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 120ms var(--ease-out); }
+    .stuck-option:focus-visible, .cluster-rep:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+    @media (hover: hover) and (pointer: fine) { .stuck-option:hover { border-color: var(--accent-link); background: var(--surface-soft); } }
+    .refine-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: var(--surface-soft); color: var(--muted); font-size: 14px; line-height: 1.6; }
+    .ask-draft { margin-top: 14px; padding: 18px 20px; border: 1px dashed var(--border); border-radius: 16px; background: var(--card-surface); }
+    .ask-title { margin: 0 0 4px; color: var(--ink); font-size: 16px; font-weight: 650; }
+    .ask-sub { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .ask-text { display: block; width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--search-surface); color: var(--ink); font: 400 14px/1.75 var(--font-sans); resize: vertical; }
+    .ask-text:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+    .ask-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; }
+    .copy-label { display: inline-block; transition: opacity 160ms var(--ease-out), filter 160ms var(--ease-out), transform 160ms var(--ease-out); }
+    .copy-label.is-swapping { opacity: 0; filter: blur(2px); transform: scale(.96); }
+    body[data-search-phase="searching"] .loading-dot { animation: v19-breathe 1100ms ease-in-out infinite; }
+    @keyframes v19-breathe { 50% { opacity: .35; transform: scale(.7); } }
+    .suggestion-chip { animation: v19-rise 320ms var(--ease-out-strong) backwards; animation-delay: calc(900ms + var(--i, 0) * 70ms); }
+    .suggestion-chip:active { transform: scale(.97); }
+    @media (max-width: 640px) {
+      .premise-card { padding: 16px 17px; border-radius: 16px; }
+      .premise-verdict { font-size: 18px; }
+      .ai-card .ai-conclusion { font-size: 18px; }
+      .premise-actions .feedback-button { flex: 1 1 100%; }
+      .map-clusters { grid-template-columns: 1fr; }
+      .ask-draft { padding: 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .results-content.is-ready .v19-stage, .why-section.is-open .v19-why, .suggestion-chip { animation-name: v19-fade; animation-duration: 120ms; animation-delay: 0ms; }
+      @keyframes v19-fade { from { opacity: 0; } to { opacity: 1; } }
+      .cluster-bar span { transition: none; }
+      body[data-search-phase="searching"] .loading-dot { animation: none; }
+      .copy-label.is-swapping { filter: none; transform: none; }
+      .related-chip:active, .stuck-option:active { transform: none !important; }
+    }
+    @media (forced-colors: active) {
+      .premise-card, .cluster, .ask-draft { border-color: CanvasText; }
+      .cluster-bar span { background: Highlight; }
+    }
   </style>
 </head>
 <body>
@@ -893,7 +994,7 @@
       </div>
     </div>
   </header>
-  <main aria-label="搜索与示例结果">
+  <main aria-label="搜索与结果">
     <div class="search-group">
       <h1 class="slogan" id="slogan" aria-label="有问题，就会 有答案"><span class="slogan-text" id="sloganText"></span><span class="slogan-cursor" id="sloganCursor" aria-hidden="true"></span></h1>
       <p class="speech-bubble" id="speechBubble" role="status" aria-live="polite" aria-atomic="true" hidden></p>
@@ -922,47 +1023,82 @@
     <section class="results" id="results" aria-label="搜索结果" hidden>
       <header class="results-heading">
         <h2 class="results-question" id="resultsQuestion" tabindex="-1"></h2>
-        <p class="results-note">演示数据，不代表实时知乎检索</p>
+        <p class="results-note" id="resultsNote"></p>
         <div class="results-meta" id="resultsMeta" hidden>
-          <span id="resultsCount">找到 3 个相关回答</span><span class="example-tag">示例结果</span>
+          <span id="resultsCount"></span><span class="example-tag" id="resultsTag"></span>
         </div>
-        <p class="results-loading" id="resultsLoading" role="status" aria-live="polite"><span class="loading-dot" aria-hidden="true"></span><span id="loadingText">正在整理示例结果…</span></p>
+        <p class="results-loading" id="resultsLoading" role="status" aria-live="polite"><span class="loading-dot" aria-hidden="true"></span><span id="loadingText">正在整理结果…</span></p>
       </header>
       <div class="results-content" id="resultsContent" hidden>
-        <article class="ai-card">
-          <p class="card-eyebrow">AI 直答</p>
-          <h3>先看结论</h3>
-          <p class="ai-summary" id="aiSummary"></p>
-          <div class="ai-sources" id="aiSources" aria-label="参考回答">
-            <span class="source-label">参考回答</span>
-            <a href="#answer-1">观点一</a><a href="#answer-2">观点二</a>
+        <ol class="ruler v19-stage" id="ruler" aria-label="两步读答案">
+          <li class="ruler-step is-current" id="rulerStep1"><span class="ruler-num" aria-hidden="true">1</span>先问是不是</li>
+          <li class="ruler-step" id="rulerStep2"><span class="ruler-num" aria-hidden="true">2</span>再问为什么</li>
+        </ol>
+        <article class="premise-card v19-stage" id="premiseCard" aria-labelledby="premiseVerdict">
+          <p class="card-eyebrow" id="premiseEyebrow">第一步 · 你的问题成立吗</p>
+          <h3 class="premise-verdict" id="premiseVerdict"></h3>
+          <p class="premise-text" id="premiseText"></p>
+          <div class="premise-actions" id="premiseActions">
+            <button class="feedback-button" id="whyBtn" type="button" aria-controls="whySection" aria-expanded="false">对，接着看为什么</button>
+            <button class="feedback-button secondary" id="premiseWrongBtn" type="button">不太对，帮我改问题</button>
           </div>
         </article>
-        <div class="answers-layout">
-          <div class="answers-list" id="answerList" aria-label="相关回答"></div>
-          <aside class="viewpoints-desktop" id="viewpointsDesktop" aria-label="不同观点">
-            <h3>不同观点</h3>
-            <div class="viewpoint-items"></div>
-          </aside>
+        <div class="why-section" id="whySection" hidden>
+          <article class="ai-card v19-why" aria-labelledby="aiConclusion">
+            <p class="card-eyebrow" id="aiEyebrow"></p>
+            <h3 class="ai-conclusion" id="aiConclusion" tabindex="-1"></h3>
+            <ol class="ai-points" id="aiPoints"></ol>
+            <p class="ai-caveat" id="aiCaveat" hidden></p>
+          </article>
+          <section class="map-section v19-why" aria-labelledby="mapTitle">
+            <div class="section-head">
+              <h3 id="mapTitle">大家怎么看</h3>
+              <p class="section-sub">按立场把回答分组，条长是这一组的赞同数加总</p>
+            </div>
+            <div class="map-summary">
+              <p class="map-line is-agree"><span class="map-mark" aria-hidden="true">✓</span><span><b>大家都同意</b><span id="mapAgree"></span></span></p>
+              <p class="map-line is-contested"><span class="map-mark" aria-hidden="true">≠</span><span><b>还在争论</b><span id="mapContested"></span></span></p>
+            </div>
+            <div class="map-clusters" id="mapClusters"></div>
+          </section>
         </div>
-        <details class="viewpoints-mobile" id="viewpointsMobile" open>
-          <summary>不同观点</summary>
-          <div class="viewpoint-items"></div>
-        </details>
-        <section class="related-section" aria-labelledby="relatedTitle">
-          <h3 id="relatedTitle">还想继续问</h3>
+        <section class="answers-section v19-stage" aria-labelledby="answersTitle">
+          <div class="section-head">
+            <h3 id="answersTitle">原回答</h3>
+            <p class="section-sub" id="answersSub"></p>
+          </div>
+          <div class="answers-list" id="answerList"></div>
+        </section>
+        <section class="related-section v19-stage" aria-labelledby="relatedTitle">
+          <h3 id="relatedTitle">接着可以问</h3>
           <div class="related-chips" id="relatedChips"></div>
         </section>
-        <section class="search-feedback" aria-labelledby="feedbackTitle">
-          <h3 id="feedbackTitle">这次搜索解决了你的问题吗？</h3>
+        <section class="search-feedback v19-stage" id="searchFeedback" aria-labelledby="feedbackTitle" tabindex="-1">
+          <h3 id="feedbackTitle">这个回答解决了吗？</h3>
           <div class="feedback-actions">
-            <button class="feedback-button" id="solvedBtn" type="button">已解决</button>
+            <button class="feedback-button" id="solvedBtn" type="button">解决了</button>
             <button class="feedback-button secondary" id="notSolvedBtn" type="button" aria-expanded="false" aria-controls="notSolvedOptions">还没解决</button>
           </div>
-          <p class="feedback-note" id="feedbackNote" role="status" hidden>反馈仅供演示，暂未保存</p>
+          <p class="feedback-note" id="feedbackNote" role="status" hidden>好的，反馈仅在本页演示，不会保存</p>
           <div class="not-solved-options" id="notSolvedOptions" hidden>
-            <button class="text-action" id="editQuestionBtn" type="button">修改问题</button>
-            <a class="text-action" href="https://www.zhihu.com/question/ask" target="_blank" rel="noopener noreferrer">去知乎提问 ↗</a>
+            <p class="stuck-label" id="stuckLabel">卡在哪里？选一个，我帮你改写问题再找一遍</p>
+            <div class="stuck-options" role="group" aria-labelledby="stuckLabel">
+              <button class="stuck-option" type="button" data-reason="vague">太笼统</button>
+              <button class="stuck-option" type="button" data-reason="notApply">不适用我的情况</button>
+              <button class="stuck-option" type="button" data-reason="hard">看不懂</button>
+              <button class="stuck-option" type="button" data-reason="ask">都不对，去知乎提问</button>
+            </div>
+            <button class="text-action" id="editQuestionBtn" type="button">自己修改问题</button>
+          </div>
+          <div class="ask-draft" id="askDraft" hidden>
+            <h4 class="ask-title">找不到，就去提问</h4>
+            <p class="ask-sub">已按知乎提问的格式整理好，改一改再复制。复制只写入你的剪贴板，不会发送到任何地方。</p>
+            <label class="sr-only" for="askText">提问草稿</label>
+            <textarea class="ask-text" id="askText" rows="9"></textarea>
+            <div class="ask-actions">
+              <button class="feedback-button" id="copyAskBtn" type="button"><span class="copy-label" id="copyLabel">复制提问草稿</span></button>
+              <a class="text-action" href="https://www.zhihu.com/question/ask" target="_blank" rel="noopener noreferrer">去知乎提问 ↗</a>
+            </div>
           </div>
         </section>
       </div>
@@ -1303,6 +1439,7 @@
     }
     window.setLoggedIn = setLoggedIn;
   </script>
+  <script type="application/json" id="v19RealData">{"城市树荫能让地面降温多少？": {"fetched": "2026-12-01", "premise": {"verdict": "成立，但先分清两种温度", "text": "树荫确实能让地面明显降温，带实测数字的几条都指向同一方向。但“地面温度”和“空气温度 / 体感”的降幅差很多，先确认你想问的是哪一个。"}, "conclusion": "树荫下的地表温度通常比暴晒处低 10–15°C，气温只低几度，具体看树种、通风和地面材料。", "points": ["地表：胖胖2020 引用杭州、济南、哈尔滨的实测，暴晒处与树荫下地表温差 12–15°C；上海空间规划引用的测定是日均地表降温 2.2–15.6°C。", "气温：小雅的回答说一棵浓密大树可让局部气温降 4–10°C，但没有给出来源，只能当量级参考。", "树荫也分好坏：山野寻苗指出分枝点高、通风好的树（法桐、榉树）更凉快，冠密低矮的（香樟、榕树）树下偏闷。"], "caveat": "赞最多的一条（小雅，37 赞）恰好是数字最没出处的一条，所以不要只按赞数判断。", "agree": "树荫降温是确定的，地表的降幅远大于气温的降幅。", "contested": "具体降多少：从 2.2°C 到 15.6°C 都有人报，差别来自测地面还是测空气、什么树、什么铺装。", "clusters": [{"stance": "有实测：地表能降 10°C 以上", "short": "实测派", "kind": "consensus", "answers": [0, 2], "note": "给出了城市实测或专业测定的地表温差。", "votes": 11, "rep": 0}, {"stance": "凉不凉，要看树种和通风", "short": "树种派", "kind": "nuance", "answers": [1], "note": "同样是树荫，冠下通风差的树会闷热。", "votes": 0, "rep": 1}, {"stance": "看整个街区：热岛和风廊", "short": "街区派", "kind": "nuance", "answers": [3], "note": "一棵树之外，街区布局决定夜里降不降温。", "votes": 0, "rep": 3}, {"stance": "感性描述，数字无出处", "short": "感受派", "kind": "weak", "answers": [4], "note": "赞最多，但降温数字没有标注来源。", "votes": 37, "rep": 4}], "closest": 0, "related": ["哪些树种夏天遮阴又通风？", "为什么有的街区晚上也降不了温？", "地表温度和气温差在哪里？"], "refine": {"vague": {"q": "夏天中午，树荫下的柏油路比暴晒处低多少度？", "lead": "只看地表的硬数字：实测温差集中在 12–15°C，最宽的范围是 2.2–15.6°C。", "order": [0, 2, 4, 1, 3]}, "notApply": {"q": "小区里种的是香樟，树下为什么还是闷热？", "lead": "闷热多半是树种问题：香樟冠密常绿、冠下通风差，所以挡住了太阳却散不走热。", "order": [1, 3, 0, 2, 4]}, "hard": {"q": "为什么树底下会比太阳底下凉快？", "lead": "两个原因：树冠挡住阳光，地面不再暴晒吸热；叶子蒸腾水分时会带走周围的热。", "order": [2, 4, 0, 1, 3]}}, "answers": [{"author": "胖胖2020", "kind": "回答", "title": "广州这种没有空调过不下去的现象真的是纯粹的气候造成自然现象吗?", "votes": 11, "comments": 13, "text": "个人经验，和气候无关。 我认为广州的热首先是绿化。广州的绿化是很好的，但大部分地段都是没有树荫的，树荫年年都要裁剪。只有行人不多，为景点需要才有极少数得以保留树荫。没了树荫，行人就处于太阳暴晒之下。路面也会充分吸收热量，晚上持续的放热。 其次是空调外机，本来外机的影响不至于那么大，但高楼林立，热气无法散发，扩大了外机的影响，升高一度两度是没问题的。 两者相加，至少有10度的差距。想想，35度很热了吧，但其实是可以下降到25度的，就知道影响有多大了。 PS： 杭州实测：暴晒地表50°C vs. 树荫下38°C（温差12°C） 济南实测：暴晒石台48°C vs. 树荫下35°C（温差13°C） 哈尔滨实测：空地地表40°C vs. 树荫下25°C 温差15°C", "url": "https://www.zhihu.com/question/1925957658726364071/answer/1925964573174895676?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "山野寻苗", "kind": "文章", "title": "同样是树荫,为什么有的凉快有的闷热?遮荫这事儿树也有讲究", "votes": 0, "comments": 0, "text": "分枝点高：树冠在头顶高处，人在下方活动空间通风好。分枝点低的树荫贴着地面，闷热难散。所以行道树和庭荫树要求分枝点高，不光是为了通行，也是为了遮荫通风。 叶片特征也有影响 叶片大小和密度：大叶、厚叶的树遮光效果好，但如果叶片太密不透风，冠下闷。小叶、疏叶的树挡光稍弱但通风好，反而舒服。 叶面特性：有些树叶面有绒毛或蜡质，反射阳光能力强，冠下辐射热少。有些叶面暗哑吸热，冠下反而辐射闷。 落叶vs常绿：夏天要荫凉选落叶树——冠大叶密遮荫好，冬天落叶透光暖和。常绿树夏天遮荫但冬天也挡光，南向窗前种常绿大树冬天亏了阳光。 不同遮荫树的红黑榜 凉快通透型（首选遮荫树）： 法桐：遮荫之王，冠大叶密蒸腾旺、分枝高通风好，唯一缺点是飞毛。 银杏：冠大规整、秋天金黄，遮荫和观赏兼顾。缺点是长得慢。 榉树：冠大疏朗、树形挺拔，遮荫通风俱佳，南方庭荫树首选。 杨树柳树：长得快、蒸腾旺、遮荫快，缺点是寿命短、飞絮、根系猛。 竹子：竹荫清透凉快，南方庭院遮…", "url": "https://zhuanlan.zhihu.com/p/2073080636840138075?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "上海空间规划", "kind": "文章", "title": "城市话题 | 魔都林荫道,夏日里的清凉时光", "votes": 0, "comments": 0, "text": "…专业机构对不同行道绿化树、藤蔓攀缘植物、草坪绿地温湿度进行了测定，结果是夏季乔木行道绿化树、藤蔓攀缘植物、草坪绿地较未绿化空旷地日平均地表温度降低最少2.2℃，最高降温达15.6℃；湿度增加12.9%-14.7%和17.5%。 这种增湿降温作用特别是在炎热的夏季，起着改善城市小气候状况，提高城市居民生活环境舒适度的作用。 城市林荫道是指位于城市城区内，两侧种植一排以上大、中乔木作为行道树，形成较高绿化覆盖率和连续的林荫空间，具备交通、景观游憩、生态效益和文脉继承等综合功能的城市道路。 林荫道是一个城市的名片，串联起城市人文、历史、文化、生态脉络，作为城市诗意和浪漫的代表，林荫道也在夏日撑起了一座城市“凉”心。 // 根据上海市绿化和市容管理局印发的《上海市林荫道评定办法（试行）》（沪绿容〔2011〕102 号）文件中规定了林荫道必须具备的基本条件： ①人行道及非机动车道的绿化覆盖率达 90%以上， 机动车道的绿化覆盖率达 60%…", "url": "https://zhuanlan.zhihu.com/p/547213066?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "城观咖啡铺", "kind": "文章", "title": "同一座广州,为什么有些街区入夜后温度降不下来?", "votes": 0, "comments": 0, "text": "这些信息对居住选择有参考价值，但需要先看清边界。可以查的有三类，热岛监测公报的街道级名单，绿地系统规划的风廊控制区图纸，热环境管控分区中地块所属类别，一区即已建成热量过载。这些信息都是公开的。 1 街道级热岛名单 看多年反复出现的街道 2 风廊控制区图纸 看住区是否在范围内 3 热环境管控分区 看地块属于哪一区 4 现场可验证 遮阴段、街区肌理 多年高温地点名单反映监测分布特征，不是对楼盘的评级；风廊控制区是管控范围，不等于住进去就凉快；热环境分区服务规划管理，不是购房评分。 日常可验证三件事，从住处到地铁口的路上连续遮阴段在哪里中断，自家楼栋是否属于连片低层密集肌理，入夜后街区是否比邻近公园、滨江更难降温。 广州常年入秋日为11月9日，按《气候季节划分》同一标准计算，夏季平均时长207天。这个时间尺度决定了降温属于长期的空间供给。可衡量的部分在增加，热岛监测到了街道一级，风廊管控条件已经入图，绿地指标可以逐年对账。 同一个下午…", "url": "https://zhuanlan.zhihu.com/p/2088189107268857891?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "小雅", "kind": "回答", "title": "如果夏天有代表色,你会选什么?为什么?", "votes": 37, "comments": 40, "text": "…盛夏的树荫是大自然奇妙的设计。 大树底下好乘凉，此言非虚，相关数据表明，在一定体积的空间内，一棵树冠高大、枝叶浓密的树木在夏季一般可降低局部气温4℃-10℃，最高降温率可达6%，甚至更高。 酷热难耐的时候能找到一片树荫如同雪中送炭一样珍贵。 烈日炎炎下，每一片叶子都在努力进行光合作用，用力吸收阳光，用力生长。 在古代，没有空调风扇，皇帝就喜欢往深山老林里跑。青山环绕，碧水中流，山泉密布，松柏葱郁，空气清新，环境清幽。 这种天然氧吧和避暑胜地让人身心愉悦，轻松自在。 对于深度鼻炎患者来说，这样的天然环境是最好的良方。", "url": "https://www.zhihu.com/question/1916168939882419957/answer/1920966141498614014?utm_medium=openapi_platform&utm_source=b38f6831b176"}]}, "大模型是怎么记住上下文的？": {"fetched": "2026-12-01", "premise": {"verdict": "部分成立：“记住”有好几种意思", "text": "严格说，模型在一次对话里并不是“记住”，而是每次生成时重新读一遍放进上下文窗口的全部文字，超出窗口的就看不见。搜到的 5 条都是研究向文章，讨论的是怎样在窗口之外再加记忆。"}, "conclusion": "大模型靠每次重读上下文窗口里的文字来“记住”对话，窗口之外的内容要靠压缩、检索或新的记忆模块补回来。", "points": ["窗口内：绝密伏击的汇总文章说，上下文已从 32K 扩到 1M token，但长任务里窗口迟早装满，只能截断、压缩或折叠历史。", "窗口外：PaperReview 的综述把记忆分成三条路线：写在权重里的参数化记忆、检索增强（RAG）这类外部记忆，以及两者混合。", "新方向：Datawhale 介绍的 MemT 把历史编码成模型内部的记忆状态；绝密伏击介绍的 Engram 用查表存固定知识，并明确说它不是 RAG。"], "caveat": "这 5 条都偏研究，没有面向入门的解释。想要大白话版本，可以在下面选“看不懂”，换个问法再搜。", "agree": "上下文窗口只是临时的工作记忆，窗口外的信息模型看不见。", "contested": "长期记忆该放在哪：外部检索、模型内部的记忆状态，还是直接改参数，几篇文章各押一条路。", "clusters": [{"stance": "把记忆做进模型内部", "short": "内部记忆", "kind": "contested", "answers": [1, 2, 4], "note": "Engram 查表、MemT 记忆状态、RSIModel 睡眠整合，都想让模型自己存住信息。", "votes": 23, "rep": 1}, {"stance": "管好有限的窗口", "short": "管理窗口", "kind": "contested", "answers": [3], "note": "不改模型，靠压缩、折叠、检索决定窗口里留什么。", "votes": 19, "rep": 3}, {"stance": "综述：几条路线并存", "short": "综述", "kind": "nuance", "answers": [0], "note": "梳理参数化、外部和混合三类记忆的取舍。", "votes": 2, "rep": 0}], "closest": 1, "related": ["上下文窗口满了会发生什么？", "RAG 和模型记忆有什么区别？", "AI 助手的“记忆”功能是怎么实现的？"], "refine": {"vague": {"q": "和 AI 聊久了，它为什么会忘记前面说过的话？", "lead": "因为上下文窗口有上限，聊得太长，前面的内容会被截断或压缩，模型就看不见了。", "order": [3, 0, 1, 2, 4]}, "notApply": {"q": "我用的 AI 助手能记住上次聊天，这是模型本身记住的吗？", "lead": "通常不是模型本身记住：产品一般是把以前的信息存在外面，下次再检索出来放进上下文。", "order": [0, 3, 2, 1, 4]}, "hard": {"q": "用大白话讲，AI 聊天时是怎么记得前面内容的？", "lead": "大白话：AI 每回一句话，都会把前面的聊天记录从头再读一遍；读不下的部分就记不住。", "order": [3, 0, 2, 1, 4]}}, "answers": [{"author": "PaperReview", "kind": "文章", "title": "A Survey of Memory Mechanisms in Large Language Models |大语言模型记忆机制综述 |arxivreview", "votes": 2, "comments": 0, "text": "大语言模型（LLM）的记忆机制研究已从单纯探索参数化知识存储，演变为涵盖隐私安全、长上下文处理及认知对齐的多维复杂系统。早期工作聚焦于前馈层（FFN）的键值对存储能力，旨在量化模型对训练数据的记忆程度。随着模型规模扩大与部署场景复杂化，研究重心转向记忆与遗忘的动态平衡，特别是针对长上下文“迷失在中间”现象及灾难性遗忘的应对。2023-2024年，训练数据泄露风险揭示促使领域从“能力评估”转向“安全与可控性”，外部非参数化记忆系统（如检索增强生成）随之兴起。当前，研究者开始借鉴生物神经科学机制，设计具备检索、整合与主动遗忘能力的记忆架构。各路线在表示质量、适应效率与计算成本之间做出了不同取舍，由此形成参数化、外部及混合认知架构多元并存的格局。本综述梳理这条从几何度量到语义先验的因果演进链条，为读者提供一张领域认知地图。全文按问题演化与路线取舍组织，覆盖该领域从奠基到当前的主要工作。 1. 研究背景、问题结构与演进脉络 大语言模型记…", "url": "https://zhuanlan.zhihu.com/p/2107265835551159696?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "绝密伏击", "kind": "文章", "title": "Engram 技术详解:让大模型从“计算记忆”走向“查表记忆”", "votes": 18, "comments": 0, "text": "Engram（Conditional Memory，条件记忆） 是 DeepSeek 提出的一种大模型记忆架构，核心思想是：把静态知识和局部模式的记忆工作，从 Transformer 的动态计算中分离出来，交给一个可以快速查表的记忆模块。 2026 年 1 月，DeepSeek 发布论文 《Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models》，提出将 Engram 作为与 MoE 互补的新型稀疏机制。 可以用一句话理解： ・MoE： 根据输入选择哪些专家参与计算，解决“如何高效计算”。 ・Engram： 根据输入 Token 序列直接定位记忆，解决“哪些信息不必反复计算”。 ・Transformer Attention： 负责建立动态上下文关系，处理复杂依赖。 Engram 并不是替代 Transform…", "url": "https://zhuanlan.zhihu.com/p/2105972249429923593?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "Datawhale", "kind": "文章", "title": "国产团队联手英伟达!一个自带记忆的模型开源了", "votes": 4, "comments": 0, "text": "Datawhale干货 最新研究：MemT-1.0-Pro 今天又是一期让好研究被看见。 就在刚刚，MemTensor（记忆张量）发布并开源了与 NVIDIA 联合研发的记忆原生模型 MemT-1.0-Pro，直接登上X热搜。 这款模型基于 NVIDIA Nemotron 3 Ultra，拥有 554B 总参数、59B 激活参数，采用 Megatron-Core 与 Megatron Bridge 支撑分布式训练。 相比参数规模，MemT-1.0-Pro探索了一个好问题：除了把历史放进上下文、存进数据库，能不能直接让模型学会如何记忆？ 从 Nano、Flash 到 Pro，MemT 1.0 持续探索「模型记忆参数化」。下面，将从信息如何进入模型开始，看看这条研究路线的机制、结果和取舍。 一、从参数层让模型直接学会记忆 使用大模型时，通常通过两种方式补充历史信息：把相关内容直接放进上下文，或者先从外部存储中检索，再交给模型。 Me…", "url": "https://zhuanlan.zhihu.com/p/2108243626530817128?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "绝密伏击", "kind": "文章", "title": "ICLR、ICML 2026:一文汇总长程 Agent 上下文管理", "votes": 19, "comments": 2, "text": "大模型的上下文窗口正在快速扩展：从 32K、128K 到 1M Token，模型能够一次读入的内容越来越多。但对于 Deep Research、Agentic Coding 和复杂工作流来说，真正的问题已经不再只是： 上下文能不能放得进去？ 而是： 在持续几十甚至数百轮的任务中，Agent 应该保留什么、删除什么、压缩什么，又该在什么时候找回历史信息？ 普通 ReAct Agent 会不断把思考、工具调用和观察结果追加到上下文中： 其中， 是 Agent 的动作， 是工具返回的结果。随着任务推进，上下文会持续膨胀，进而带来四类问题： ・计算成本增加：每轮推理都需要重新处理越来越长的输入； ・KV Cache 占用增加：长轨迹带来更高的推理显存开销； ・有效信息被淹没：大量网页正文、终端日志和失败尝试会干扰判断； ・任务难以持续：一旦超过上下文窗口，Agent 就只能截断历史或终止任务。 因此，长程 Agent 的核心问题正在从“…", "url": "https://zhuanlan.zhihu.com/p/2084304306732323786?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "窠叶", "kind": "文章", "title": "RSIModel:一种模拟“睡眠整合”机制的持续学习模型", "votes": 1, "comments": 0, "text": "摘要 当前大模型主要依靠上下文理解临时信息，但上下文窗口的延长并不等于真正形成了长期记忆。对话结束后，模型刚刚获得的偏好、经验和任务知识，往往仍停留在临时输入之中。RSIModel 尝试引入一种类似人类睡眠整合的计算机制：模型在“清醒阶段”通过短上下文完成交互和收集经验，在“睡眠阶段”对这些经验进行筛选、蒸馏、重放与验证，最终形成一个经过版本化更新的新模型。由于每天产生的有效上下文较短，RSIModel 的核心能力不是大规模训练，而是高样本效率的小步学习，同时控制灾难性遗忘、错误固化和隐私风险。其可行形态并非每天全量微调基础模型，而是结合快参数、慢参数、外部记忆与发布门控，构建一个能够持续学习、随时验证并可回滚的模型系统。 关键词： 持续学习；上下文蒸馏；睡眠整合；样本效率；灾难性遗忘；模型更新 一、从“记住上下文”走向“沉淀能力” 大模型已经能够在一次对话中理解大量临时信息。用户可以提供背景资料、个人偏好、任务规则和少量示例，…", "url": "https://zhuanlan.zhihu.com/p/2108936458912519057?utm_medium=openapi_platform&utm_source=b38f6831b176"}]}, "为什么猫会打呼噜？": {"fetched": "2026-12-01", "premise": {"verdict": "成立，但“打呼噜”可能指两种声音", "text": "猫清醒时“呼噜呼噜”（purring）是主动发出的低频振动；睡着后像人一样“打鼾”是气道受阻，两者不是一回事。有丽可图的文章专门区分了这两种。"}, "conclusion": "猫呼噜是喉部肌肉有节律地收缩、带动声带振动发出的低频声，多数时候表示放松安心，但受伤、疼痛或紧张时也会出现。", "points": ["怎么发出：五老峰小方解释为喉内收肌快速收缩、声带反复开合形成振动，频率约 20–150 Hz；biokiwi 介绍了“主动肌肉收缩”和“肌弹性-空气动力学”两种假说。", "为什么：最常见的是放松、被抚摸、母猫哺乳时的亲近信号，用来加强猫和人、猫和幼猫之间的关系。", "例外：高sir 和猪脚饭都提到猫在受伤、疼痛、紧张时也会呼噜；“这种振动有助于自我修复”目前只是研究者的推测。"], "caveat": "", "agree": "呼噜是喉部主动发出的声音，最常见于放松的时候。", "contested": "“呼噜能疗伤”只是推测；发声机制也有两种假说，还没有定论。", "clusters": [{"stance": "开心放松的亲近信号", "short": "放松派", "kind": "consensus", "answers": [4, 2], "note": "被抚摸、靠近主人、哺乳时最常见。", "votes": 124, "rep": 4}, {"stance": "也可能是疼痛或紧张", "short": "例外派", "kind": "contested", "answers": [1, 3], "note": "受伤、害怕时也会呼噜，“自我疗伤”仍是推测。", "votes": 19, "rep": 1}, {"stance": "注意：睡觉打鼾是另一回事", "short": "打鼾", "kind": "nuance", "answers": [0], "note": "短脸品种睡觉打鼾可能和气道狭窄有关。", "votes": 9, "rep": 0}], "closest": 4, "related": ["猫睡觉打鼾需要看兽医吗？", "怎么判断猫呼噜是开心还是不舒服？", "为什么狗不会打呼噜？"], "refine": {"vague": {"q": "猫被摸的时候呼噜，和自己趴着呼噜，意思一样吗？", "lead": "大多数情况下都是放松的信号，区别在于被摸时还带有和你亲近的意思。", "order": [4, 2, 1, 3, 0]}, "notApply": {"q": "我家猫生病以后一直呼噜，是不是很难受？", "lead": "有可能。猫在疼痛或不适时也会呼噜，这时要看食欲、精神和呼吸，必要时就医。", "order": [1, 3, 0, 2, 4]}, "hard": {"q": "猫呼噜的声音是从身体哪里发出来的？", "lead": "从喉咙：喉部肌肉有节奏地收缩，让声带快速开合振动，发出低频的呼噜声。", "order": [2, 4, 0, 1, 3]}}, "answers": [{"author": "有丽可图", "kind": "文章", "title": "你家的猫会像人一样打鼾吗?", "votes": 9, "comments": 4, "text": "在家庭宠物饲养中，猫咪睡眠打鼾现象十分常见，有的是舒服的呼噜声，但有的却不是。我最近发现，我家银渐层睡觉的时候偶尔会发出像人一样的打鼾声，于是查了网上的相关论文和资料，获取了如下信息。 据现代小动物医学研究表明，猫咪打鼾与生理性呼噜存在本质区别，多数短头颅品种猫的打鼾与先天性上气道结构狭窄密切相关，属于轻度短头颅阻塞性气道综合征（BOAS）表现。其中，英国短毛银渐层等中度短头颅品种，是家养猫咪睡眠打鼾的高发群体。 一、研究背景 大众普遍认为猫咪睡觉时发出声音是放松、舒适的表现，常将呼噜声与鼾声混为一谈。随着宠物医学不断发展，越来越多研究证实：呼噜声是猫咪主动发出的低频振动，属于正常生理行为；而打鼾是睡眠中气流受阻产生的粗糙呼吸杂音，提示上气道存在不同程度阻塞。 一、猫咪打鼾的成因与发病机制 根据文献和网上资料显示，猫咪打鼾主要由先天解剖结构缺陷、睡眠肌肉松弛、后天诱因叠加三方面造成的。 首先，短头颅猫颅骨发育缩短，但其鼻腔、软腭…", "url": "https://zhuanlan.zhihu.com/p/2096257526081897088?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "高sir", "kind": "文章", "title": "5个关于猫的冷知识,想不到吧?", "votes": 14, "comments": 6, "text": "利益相关：家有一猫（↓os：别乱说，乱说用喵喵拳打挂你） 1、很多人以为猫舔毛主要是为了清洁。没错，但只说对了一半。 2018年佐治亚理工学院的研究人员发现，猫的体温调节其实很大程度上依赖舔毛。 因为猫只有脚掌上有汗腺，没法像人一样全身出汗散热。它们进化出了另一个办法——把唾液涂在毛上，通过唾液蒸发来降温。 猫三分之一的蒸发性失水都是通过这种方式完成的。 所以舔毛不只是洗澡。 这就是为什么天热的时候，猫会舔得更频繁。 2、打呼噜。 大家都觉得猫打呼噜就是开心对吧？ 其实猫在受伤、疼痛、极度紧张的时候也会打呼噜。 为什么？ 科学家测量发现，猫呼噜的频率在25到150赫兹之间。 这个频率范围恰好和医学上用来促进骨骼愈合、减轻疼痛的治疗频率重合。 所以研究者推测，猫打呼噜可能是一种自我治疗机制。 受伤的时候打呼噜，是在自我疗伤。 3、猫其实也看不到完全黑暗中的东西。 猫有夜视能力，没错 但这是：猫在微光环境下的视力确实比人类强6到8倍…", "url": "https://zhuanlan.zhihu.com/p/2001455444263190814?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "五老峰小方", "kind": "回答", "title": "猫咪买回来之后一直响,像发动机一样,是卡痰了吗?", "votes": 25, "comments": 3, "text": "哈哈哈哈哈，你怎么能问得这么可爱啊！ 这声音叫做【呼噜声】，即Purring。 是猫在呼吸过程中产生的一种持续性、柔和的、有节奏的低频振动声音（嗡名声），频率通常在20–150 Hz之间。 其原理是由神经控制喉内收肌快速节律性收缩引起的，在每次呼吸周期中，声带被主动拉开又迅速关闭，形成空气湍流，从而产生振动音。 我家老三福兜，因为太爱呼噜，经常在长时间呼噜后叫声变嘶哑（隔一阵后会恢复），正是声带疲劳的表现。 通常情况下，猫发出呼噜声有两个原因—— 1. 表达积极情绪： 最常见的是猫在感到放松、开心时会发出呼噜声。 比如，母猫在哺乳期间频繁呼噜，幼猫也以呼噜回应； 再比如，当猫咪被抚摸、进食也是发出呼噜声； 甚至有的猫只是待在主人身边就感觉很踏实、开心，也会用呼噜声表达（没错，还是福兜）。 这其实是一种社交信号，被猫咪用于加强亲子关系或人宠关系。", "url": "https://www.zhihu.com/question/1926980255471612520/answer/1979679482546771680?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "猪脚饭", "kind": "回答", "title": "可以分享一些关于猫的冷知识吗?", "votes": 5, "comments": 0, "text": "…十一、猫受伤、害怕时也会呼噜 猫的呼噜频率约在25至150Hz之间，该频段被认为可能促进骨骼与组织的修复。 因此猫在受伤、疼痛或紧张时也会打呼噜，呼噜并不只表示愉悦。", "url": "https://www.zhihu.com/question/1948519354682548504/answer/2100242734103663236?utm_medium=openapi_platform&utm_source=b38f6831b176"}, {"author": "biokiwi", "kind": "回答", "title": "我家猫咪为什么离我很近的时候会一直呼噜呼噜的,晚上睡觉的时候也是,除非真的睡着了,要不然一直呼噜呼噜?", "votes": 99, "comments": 10, "text": "撸过猫的朋友们肯定都会听到猫咪特有的声音：呼噜呼噜~呼噜呼噜~，这往往表明小猫咪处在一个非常享受、舒服、安心、满足的状态。而这个呼噜声也给撸猫者带来了一种平和的快乐~ 但是，你有想过，这个声音猫咪是怎么发出来的吗？明明人类和其他动物都不会发出这种声音。 其实这个问题爱猫的科学家们早就关注了！早在1833年，生物学家理查德·欧文（Richard Owen）就通过解剖学发现猫科动物（包括老虎、豹子和家猫）是通过舌骨的结构来发出声音，比如狮子的咆哮声，或者小猫的呼噜声，都是来自于这个结构。 而1972年，研究者提出猫猫呼噜声的假说，认为这是一种通过肌肉平稳地收缩与舒张，实现低频呼噜声的发出，也叫做”主动肌肉收缩“假说。但是后来对其他动物的研究发现，大部分动物都是基于空气流动引发肌肉弹动来发出声音的，也叫做”肌弹性-空气动力学“假说。", "url": "https://www.zhihu.com/question/68504519/answer/3282502711?utm_medium=openapi_platform&utm_source=b38f6831b176"}]}}</script>
   <script>
     (() => {
       const v17Form = document.querySelector('#searchForm');
@@ -1365,60 +1502,6 @@
         bulbContext.putImageData(pixels, 0, 0);
         v17Mascot.dataset.bulbOverlay = 'ready';
       }).catch(() => { v18BulbOverlay.remove(); });
-      const v17MockSets = {
-        '城市树荫能让地面降温多少？': {
-          summary: '树荫会显著降低被遮挡地面的受热程度，但没有适用于所有城市的固定温差。树种、树冠覆盖、地面材料、日照和风都会影响结果；比较时也要把地表温度与空气温度分开看。',
-          answers: [
-            { initial: '林', author: '林间测绘员', avatar: 'sage', likes: '128', preview: '树荫的主要作用是挡住短波太阳辐射，地砖和柏油路因此不会像无遮阴处那样持续吸热。地表读数通常比空气温度更敏感，测量时间和仪器位置也会影响结论。', extra: '如果想比较一条街的遮阴效果，最好在同一时段、相近风况下，在树下和旁边无遮阴处分别测地表与离地一定高度的空气温度。单个点位的测值不能直接代表整座城市。' },
-            { initial: '城', author: '城市边角观察者', avatar: 'sky', likes: '86', preview: '“降温”常被混成两个问题：地面表面凉了多少，以及人在树下会不会觉得更舒服。树冠遮阳和蒸腾都能改善热环境，不过湿度、风和人体活动状态也会改变体感。', extra: '对行人来说，连续的阴影、可通行的树池以及不被建筑热风打断的步行路线，往往比某一处的最低温度更有实际意义。' },
-            { initial: '测', author: '街区热感记录者', avatar: 'sand', likes: '42', preview: '不同铺装对太阳能量的吸收和储存不同，所以同一棵树下，草地、浅色地砖和深色沥青的表现也不一样。只报一个“树荫降温值”容易掩盖这种差别。', extra: '如果是做设计评估，可以同时记录树冠投影面积、地面材质、日照时长和测点高度，再结合周边街道的连续性判断效果。' }
-          ],
-          viewpoints: [
-            { stance: '看地表：遮阳效果最直接', quote: '“先把地面温度和空气温度分开比较。”', answer: 1 },
-            { stance: '看体感：连续阴影更重要', quote: '“人的热感还会受到风、湿度和活动影响。”', answer: 2 }
-          ],
-          related: ['哪些树种更适合城市道路遮阴？', '城市绿地怎样缓解热岛效应？', '树冠覆盖率应该怎么测？']
-        },
-        '大模型是怎么记住上下文的？': {
-          summary: '大模型通常不是像人一樣把整段對話永久存進腦中，而是在一次生成時利用輸入上下文中的文字與 token 關係。對話太長時，系統可能裁切、摘要或檢索先前資訊；不同產品的記憶功能也各有設計。'.replaceAll('一樣', '一样').replaceAll('進', '进').replaceAll('腦', '脑').replaceAll('對', '对').replaceAll('話', '话').replaceAll('時', '时').replaceAll('為', '为').replaceAll('長', '长').replaceAll('會', '会').replaceAll('資', '资').replaceAll('訊', '讯'),
-          answers: [
-            { initial: '模', author: '上下文拆解员', avatar: 'sky', likes: '203', preview: '生成每个新 token 时，模型会结合当前输入里可见的对话内容计算下一步。它并不是在聊天过程中自动改写自己的参数；上下文窗口更像一次请求可带入的信息范围。', extra: '应用通常会把历史消息和当前提问一起组织成输入。窗口容量有限，超出时可能保留最近内容、压缩旧对话，或从外部存储中检索相关片段。' },
-            { initial: '算', author: '推理路径整理者', avatar: 'sage', likes: '119', preview: '“记住”有时也指产品级的记忆：把用户允许保存的信息放在会话之外，之后再按需要取回。这和模型本身的训练参数不是同一种机制。', extra: '因此，回答是否能引用早先内容，取决于模型收到的上下文和产品给它的检索结果，而不只是模型参数里有没有这段聊天。' },
-            { initial: '问', author: '对话边界研究员', avatar: 'sand', likes: '57', preview: '如果信息没有进入这次生成的输入，模型就可能无法使用它。长对话里的细节也会被概括或遗漏，所以重要条件最好在关键问题中重新说明。', extra: '不同服务对上下文长度、历史裁切和用户记忆的处理并不相同，界面说明和隐私设置才是判断某个产品行为的依据。' }
-          ],
-          viewpoints: [
-            { stance: '模型侧：读取当前上下文', quote: '“每轮生成依赖这次输入里可见的内容。”', answer: 1 },
-            { stance: '产品侧：可能另有外部记忆', quote: '“历史摘要或检索结果也能补充上下文。”', answer: 2 }
-          ],
-          related: ['上下文窗口满了会发生什么？', '模型记忆和训练数据有什么区别？', '怎样让长对话里的条件不丢？']
-        },
-        '为什么猫会打呼噜？': {
-          summary: '猫发出呼噜声，常见于放松、亲近或寻求互动的时候，但呼噜不一定只代表开心。猫也可能在紧张、不舒服或疼痛时呼噜；要结合姿势、食欲、活动和呼吸等其他信号判断。',
-          answers: [
-            { initial: '猫', author: '猫咪日常观察者', avatar: 'sand', likes: '316', preview: '舒服、被抚摸或靠近熟悉的人时，许多猫会呼噜。幼猫和猫妈妈也会用声音维持联系，所以呼噜经常出现在亲近和安定的场景里。', extra: '不同猫的表达方式不完全一样。观察它的耳朵、尾巴、身体是否放松，以及它有没有主动靠近，比只听声音更可靠。' },
-            { initial: '兽', author: '动物行为笔记员', avatar: 'sage', likes: '174', preview: '呼噜也可能是猫在紧张时的自我安抚，或是在向人寻求关注。它是一个声音线索，不是对情绪的单一诊断。', extra: '如果呼噜伴随躲藏、食欲变化、精神变差、呼吸异常或明显疼痛，应关注这些变化并咨询兽医。' },
-            { initial: '听', author: '陪伴关系记录者', avatar: 'sky', likes: '68', preview: '有些猫会在吃饭前、见到主人或准备休息时呼噜。声音强弱和频率会受个体习惯影响，不能单凭一次呼噜判断健康状况。', extra: '建立它平时的行为基线会更有帮助：记录进食、活动、睡眠和互动变化，能更早发现持续异常。' }
-          ],
-          viewpoints: [
-            { stance: '常见理解：放松和亲近', quote: '“舒服时，呼噜常和主动靠近一起出现。”', answer: 1 },
-            { stance: '另一种可能：紧张或不适', quote: '“声音本身不足以判断猫的情绪和健康。”', answer: 2 }
-          ],
-          related: ['猫呼噜时为什么会踩奶？', '怎样判断猫是不是在紧张？', '猫的哪些变化需要看兽医？']
-        }
-      };
-      const v17UnknownSet = {
-        summary: '演示暂未接入该问题。这里展示的是通用占位内容，实际检索会在接入数据源后替换为相关回答。',
-        answers: [
-          { initial: '示', author: '演示回答占位', avatar: 'sage', likes: '—', preview: '这是与具体问题无关的示例回答，用来展示结果卡片的结构。', extra: '接入真实检索后，这里会显示与问题相关的回答摘要和来源。' },
-          { initial: '例', author: '示例内容占位', avatar: 'sky', likes: '—', preview: '当前问题还没有对应的演示数据，暂不对它的答案作出判断。', extra: '你可以换一个示例问题，或等待真实数据源接入。' },
-          { initial: '答', author: '待接入来源', avatar: 'sand', likes: '—', preview: '演示状态不会把其他问题的内容伪装成当前问题的答案。', extra: '这个位置会在未来展示经过检索和整理的内容。' }
-        ],
-        viewpoints: [
-          { stance: '暂未接入问题数据', quote: '“当前只展示通用占位内容。”', answer: 1 },
-          { stance: '等待真实检索来源', quote: '“接入后再比较与问题相关的不同观点。”', answer: 2 }
-        ],
-        related: ['怎样判断一个答案是否可靠？', '如何比较不同来源的观点？', '什么是高质量的检索结果？']
-      };
       let v17SearchActive = false;
       // Explicit landing feedback owns the bubble until input, submit, or home.
       let v17LandingBubble = '';
@@ -1500,71 +1583,233 @@
         if (text !== undefined) node.textContent = text;
         return node;
       }
-      function v17RenderViewpoints(items, host) {
-        host.replaceChildren();
-        for (const item of items) {
-          const block = v17Element('article', 'viewpoint');
-          block.append(v17Element('p', 'viewpoint-stance', item.stance));
-          block.append(v17Element('p', 'viewpoint-quote', item.quote));
-          const link = v17Element('a', 'viewpoint-link', '查看对应回答 ↗');
-          link.href = `#answer-${item.answer}`;
-          block.append(link);
-          host.append(block);
-        }
+      const v19Real = JSON.parse(document.querySelector('#v19RealData').textContent);
+      const v19Refined = {};
+      for (const [base, set] of Object.entries(v19Real)) {
+        for (const [reason, item] of Object.entries(set.refine)) v19Refined[item.q] = { base, reason, lead: item.lead, order: item.order };
       }
-      function v17RenderAnswer(item, index, linkQuery) {
+      const v19ReasonText = { vague: '太笼统', notApply: '不适用我的情况', hard: '看不懂' };
+      const v19Avatars = ['sage', 'sky', 'sand'];
+      let v19Current = null;
+      let v19FlashTimer = 0;
+      let v19CopyTimer = 0;
+      function v19SafeUrl(url) {
+        return /^https:\/\/(www|zhuanlan)\.zhihu\.com\//.test(url) ? url : v17SearchUrl(v17ResultsQuestion.textContent);
+      }
+      function v19Scroll(node) {
+        node.scrollIntoView({ behavior: v17ReducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+      }
+      function v19JumpToAnswer(event, index) {
+        event.preventDefault();
+        const card = document.querySelector(`#answer-${index + 1}`);
+        if (!card) return;
+        v19Scroll(card);
+        card.classList.remove('is-flash');
+        window.clearTimeout(v19FlashTimer);
+        requestAnimationFrame(() => card.classList.add('is-flash'));
+        v19FlashTimer = window.setTimeout(() => card.classList.remove('is-flash'), 1400);
+      }
+      function v17RenderAnswer(item, index, stance) {
         const card = v17Element('article', 'answer-card');
         card.id = `answer-${index + 1}`;
         const authorRow = v17Element('div', 'answer-author-row');
-        authorRow.append(v17Element('span', `author-avatar avatar-${item.avatar}`, item.initial));
+        authorRow.append(v17Element('span', `author-avatar avatar-${v19Avatars[index % 3]}`, Array.from(item.author)[0]));
         authorRow.append(v17Element('span', 'author-name', item.author));
+        authorRow.append(v17Element('span', 'answer-kind', item.kind));
+        if (stance) authorRow.append(v17Element('span', 'answer-stance', stance));
         card.append(authorRow);
-        const answerText = v17Element('p', 'answer-text is-clamped', item.preview);
+        card.append(v17Element('p', 'answer-title', item.title));
+        const answerText = v17Element('p', 'answer-text is-clamped', item.text);
         card.append(answerText);
         const toggle = v17Element('button', 'answer-toggle', '展开');
         toggle.type = 'button';
         toggle.setAttribute('aria-expanded', 'false');
         toggle.addEventListener('click', () => {
           const expanded = toggle.getAttribute('aria-expanded') === 'true';
-          answerText.textContent = expanded ? item.preview : `${item.preview} ${item.extra}`;
           answerText.classList.toggle('is-clamped', expanded);
           toggle.textContent = expanded ? '展开' : '收起';
           toggle.setAttribute('aria-expanded', String(!expanded));
         });
         card.append(toggle);
         const bottom = v17Element('div', 'answer-bottom');
-        bottom.append(v17Element('span', 'like-count', `赞 ${item.likes}`));
+        bottom.append(v17Element('span', 'like-count', `赞 ${item.votes} · 评论 ${item.comments}`));
         const link = v17Element('a', 'zhihu-search-link', '去知乎查看原回答 ↗');
-        link.href = v17SearchUrl(linkQuery);
+        link.href = v19SafeUrl(item.url);
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        link.title = '示例占位：打开知乎搜索';
         bottom.append(link);
         card.append(bottom);
         return card;
       }
+      function v19RenderMap(set) {
+        document.querySelector('#mapAgree').textContent = set.agree;
+        document.querySelector('#mapContested').textContent = set.contested;
+        const host = document.querySelector('#mapClusters');
+        const most = Math.max(1, ...set.clusters.map(cluster => cluster.votes));
+        const kindText = { consensus: '共识', contested: '有争议', nuance: '补充', weak: '证据弱' };
+        host.replaceChildren(...set.clusters.map((cluster, index) => {
+          const block = v17Element('article', 'cluster');
+          const top = v17Element('div', 'cluster-top');
+          top.append(v17Element('span', `cluster-kind kind-${cluster.kind}`, kindText[cluster.kind]));
+          top.append(v17Element('span', 'cluster-count', `${cluster.answers.length} 条`));
+          block.append(top);
+          block.append(v17Element('p', 'cluster-stance', cluster.stance));
+          block.append(v17Element('p', 'cluster-note', cluster.note));
+          const bar = v17Element('div', 'cluster-bar');
+          bar.setAttribute('aria-hidden', 'true');
+          const fill = v17Element('span');
+          fill.style.setProperty('--share', String(Math.max(cluster.votes / most, .04)));
+          fill.style.setProperty('--i', String(index));
+          bar.append(fill);
+          block.append(bar);
+          block.append(v17Element('p', 'cluster-votes', `赞同合计 ${cluster.votes}`));
+          const rep = set.answers[cluster.rep];
+          const link = v17Element('a', 'cluster-rep', `代表回答：${rep.author} ↓`);
+          link.href = `#answer-${cluster.rep + 1}`;
+          link.addEventListener('click', event => v19JumpToAnswer(event, cluster.rep));
+          block.append(link);
+          return block;
+        }));
+      }
+      function v19ResetSteps() {
+        const why = document.querySelector('#whySection');
+        why.hidden = true;
+        why.classList.remove('is-open');
+        document.querySelector('#ruler').classList.remove('is-step2');
+        document.querySelector('#rulerStep1').className = 'ruler-step is-current';
+        document.querySelector('#rulerStep2').className = 'ruler-step';
+        document.querySelector('#premiseCard').classList.remove('is-confirmed');
+        document.querySelector('#whyBtn').setAttribute('aria-expanded', 'false');
+        document.querySelector('#askDraft').hidden = true;
+        const old = document.querySelector('.refine-note');
+        if (old) old.remove();
+      }
+      function v19OpenWhy() {
+        const why = document.querySelector('#whySection');
+        why.hidden = false;
+        document.querySelector('#ruler').classList.add('is-step2');
+        document.querySelector('#rulerStep1').className = 'ruler-step is-done';
+        document.querySelector('#rulerStep2').className = 'ruler-step is-current';
+        document.querySelector('#premiseCard').classList.add('is-confirmed');
+        document.querySelector('#whyBtn').setAttribute('aria-expanded', 'true');
+        void why.offsetWidth;
+        why.classList.add('is-open');
+        const heading = document.querySelector('#aiConclusion');
+        heading.focus({ preventScroll: true });
+      }
       function v17RenderResults(query) {
-        const match = v17MockSets[query] || v17UnknownSet;
-        const isKnown = Boolean(v17MockSets[query]);
+        const refined = v19Refined[query];
+        const baseQuery = refined ? refined.base : query;
+        const set = v19Real[baseQuery];
+        v19Current = { query, baseQuery, set, refined };
+        v19ResetSteps();
         v17ResultsQuestion.textContent = query;
-        document.querySelector('#resultsCount').textContent = isKnown ? '找到 3 个相关回答' : '演示暂未接入该问题';
-        document.querySelector('#aiSummary').textContent = match.summary;
-        const list = document.querySelector('#answerList');
-        list.replaceChildren(...match.answers.map((item, index) => v17RenderAnswer(item, index, query)));
-        const sources = document.querySelector('#aiSources');
-        sources.querySelector('a[href="#answer-1"]').textContent = match.viewpoints[0].stance;
-        sources.querySelector('a[href="#answer-2"]').textContent = match.viewpoints[1].stance;
-        v17RenderViewpoints(match.viewpoints, document.querySelector('#viewpointsDesktop .viewpoint-items'));
-        v17RenderViewpoints(match.viewpoints, document.querySelector('#viewpointsMobile .viewpoint-items'));
+        const premise = document.querySelector('#premiseCard');
+        const whyBtn = document.querySelector('#whyBtn');
+        const wrongBtn = document.querySelector('#premiseWrongBtn');
+        const answersSection = document.querySelector('.answers-section');
+        const refineButtons = document.querySelectorAll('.stuck-option:not([data-reason="ask"])');
         const related = document.querySelector('#relatedChips');
         related.replaceChildren();
-        for (const text of match.related) {
-          const chip = v17Element('button', 'related-chip', text);
-          chip.type = 'button';
-          chip.addEventListener('click', () => v17FillQuestion(text));
-          related.append(chip);
+        document.querySelector('#ruler').hidden = !set;
+        if (!set) {
+          document.querySelector('#resultsNote').textContent = '本页只预取了 3 个问题的真实知乎搜索结果，这个问题不在其中';
+          document.querySelector('#resultsCount').textContent = '演示暂未接入该问题';
+          document.querySelector('#resultsTag').textContent = '未接入';
+          document.querySelector('#premiseEyebrow').textContent = '没有可用的数据';
+          document.querySelector('#premiseVerdict').textContent = '暂时不能回答这个问题';
+          document.querySelector('#premiseText').textContent = '这一版只在构建时预取了 3 个示例问题的真实知乎搜索结果，页面本身不联网。为了不把别的问题的内容伪装成答案，这里不展示任何回答。你可以试试下面已接入的问题，或者把它整理成知乎提问。';
+          whyBtn.hidden = true;
+          wrongBtn.textContent = '整理成知乎提问';
+          answersSection.hidden = true;
+          refineButtons.forEach(button => { button.hidden = true; });
+          document.querySelector('#relatedTitle').textContent = '已接入真实数据的问题';
+          for (const text of Object.keys(v19Real)) related.append(v19RelatedChip(text, true));
+          return;
         }
+        const order = refined ? refined.order : set.answers.map((_, index) => index);
+        const stanceOf = index => (set.clusters.find(cluster => cluster.answers.includes(index)) || {}).short;
+        document.querySelector('#resultsNote').textContent = `知乎搜索真实结果，${set.fetched} 构建时预取；AI 归纳基于这些回答预先生成`;
+        document.querySelector('#resultsCount').textContent = `找到 ${set.answers.length} 条相关回答和文章`;
+        document.querySelector('#resultsTag').textContent = '真实数据';
+        whyBtn.hidden = false;
+        answersSection.hidden = false;
+        refineButtons.forEach(button => { button.hidden = false; });
+        document.querySelector('#relatedTitle').textContent = '接着可以问';
+        if (refined) {
+          document.querySelector('#premiseEyebrow').textContent = '第一步 · 改写后的问题';
+          document.querySelector('#premiseVerdict').textContent = `因为“${v19ReasonText[refined.reason]}”，问题改得更具体了`;
+          document.querySelector('#premiseText').textContent = `原问题是“${baseQuery}”。这次把同一批回答按新问题重新排序，最相关的排在前面。`;
+          wrongBtn.textContent = '还是不对，帮我再改';
+          const note = v17Element('p', 'refine-note', `已从“${baseQuery}”改写。`);
+          const back = v17Element('button', 'text-action', '回到原问题');
+          back.type = 'button';
+          back.addEventListener('click', () => v19Search(baseQuery));
+          note.append(' ', back);
+          premise.before(note);
+        } else {
+          document.querySelector('#premiseEyebrow').textContent = '第一步 · 你的问题成立吗';
+          document.querySelector('#premiseVerdict').textContent = set.premise.verdict;
+          document.querySelector('#premiseText').textContent = set.premise.text;
+          wrongBtn.textContent = '不太对，帮我改问题';
+        }
+        document.querySelector('#aiEyebrow').textContent = `第二步 · 为什么 · 归纳自 ${set.answers.length} 条知乎内容`;
+        document.querySelector('#aiConclusion').textContent = refined ? refined.lead : set.conclusion;
+        const points = document.querySelector('#aiPoints');
+        points.replaceChildren(...set.points.map(text => v17Element('li', '', text)));
+        const caveat = document.querySelector('#aiCaveat');
+        caveat.textContent = set.caveat;
+        caveat.hidden = !set.caveat;
+        v19RenderMap(set);
+        document.querySelector('#answersSub').textContent = refined ? '已按改写后的问题重新排序' : '按搜索相关度排序，标签是它所属的立场';
+        const list = document.querySelector('#answerList');
+        list.replaceChildren(...order.map((answerIndex, position) => {
+          const card = v17RenderAnswer(set.answers[answerIndex], answerIndex, stanceOf(answerIndex));
+          return card;
+        }));
+        for (const text of set.related) related.append(v19RelatedChip(text, Boolean(v19Real[text] || v19Refined[text])));
       }
+      function v19RelatedChip(text, covered) {
+        const chip = v17Element('button', 'related-chip', text);
+        chip.type = 'button';
+        chip.addEventListener('click', () => (covered ? v19Search(text) : v17FillQuestion(text)));
+        return chip;
+      }
+      function v19Search(text) {
+        v17Question.value = text;
+        if (typeof resizeQuestion === 'function') resizeQuestion();
+        v17Form.requestSubmit();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+      function v19BuildDraft(reason) {
+        const current = v19Current || { query: v17ResultsQuestion.textContent };
+        const set = current.set;
+        const closest = set ? (current.refined ? current.refined.order[0] : set.closest) : 0;
+        const stuck = reason && v19ReasonText[reason] ? v19ReasonText[reason] : '搜到的回答都不是我要的情况';
+        const tried = set
+          ? `在知乎搜索了“${current.baseQuery}”，看了 ${set.answers.length} 条相关内容，最接近的是 ${set.answers[closest].author} 的《${set.answers[closest].title}》，但没有解决我的问题。`
+          : `在知乎搜索了“${current.query}”，没有找到直接相关的回答。`;
+        return [
+          `标题：${current.query}`,
+          '',
+          '背景：（写下你在什么场景下遇到这个问题，比如时间、地点、对象）',
+          '',
+          `我试过：${tried}`,
+          '',
+          `卡在哪里：${stuck}。（具体说说哪一点没想通）`
+        ].join('\n');
+      }
+      function v19ShowDraft(reason) {
+        const draft = document.querySelector('#askDraft');
+        document.querySelector('#askText').value = v19BuildDraft(reason);
+        draft.hidden = false;
+        v19Scroll(draft);
+        document.querySelector('#askText').focus({ preventScroll: true });
+      }
+      const v19StageNodes = document.querySelectorAll('#resultsContent .v19-stage');
+      v19StageNodes.forEach((node, index) => node.style.setProperty('--i', String(index)));
+      document.querySelectorAll('#whySection .v19-why').forEach((node, index) => node.style.setProperty('--i', String(index)));
+      document.querySelectorAll('.suggestion-chip').forEach((node, index) => node.style.setProperty('--i', String(index)));
       function v17FillQuestion(text) {
         v17Question.value = text;
         if (typeof resizeQuestion === 'function') resizeQuestion();
@@ -1640,7 +1885,7 @@
         window.clearTimeout(v17TimeoutTimer);
         v17SetBubble('找到了！');
         v17ResultsLoading.hidden = false;
-        v17LoadingText.textContent = '结果已就绪，正在展示示例回答';
+        v17LoadingText.textContent = '找到了，正在整理';
         v17ResultsMeta.hidden = false;
         v17ResultsContent.hidden = true;
         document.body.dataset.searchPhase = 'found';
@@ -1674,6 +1919,7 @@
         v17RenderResults(query);
         document.querySelector('#feedbackNote').hidden = true;
         document.querySelector('#notSolvedOptions').hidden = true;
+        document.querySelector('#askDraft').hidden = true;
         document.querySelector('#notSolvedBtn').setAttribute('aria-expanded', 'false');
         v17ResultsMeta.hidden = true;
         v17ResultsLoading.hidden = false;
@@ -1798,16 +2044,61 @@
 
       document.querySelector('#solvedBtn').addEventListener('click', () => {
         document.querySelector('#feedbackNote').hidden = false;
+        document.querySelector('#notSolvedOptions').hidden = true;
+        document.querySelector('#notSolvedBtn').setAttribute('aria-expanded', 'false');
       });
       document.querySelector('#notSolvedBtn').addEventListener('click', event => {
         const button = event.currentTarget;
         const open = button.getAttribute('aria-expanded') === 'true';
         button.setAttribute('aria-expanded', String(!open));
         document.querySelector('#notSolvedOptions').hidden = open;
+        document.querySelector('#feedbackNote').hidden = true;
       });
       document.querySelector('#editQuestionBtn').addEventListener('click', () => {
         v17Question.focus();
         v17Question.select();
+      });
+      document.querySelector('#whyBtn').addEventListener('click', v19OpenWhy);
+      document.querySelector('#premiseWrongBtn').addEventListener('click', () => {
+        if (!v19Current || !v19Current.set) { v19ShowDraft(''); return; }
+        document.querySelector('#notSolvedBtn').setAttribute('aria-expanded', 'true');
+        document.querySelector('#notSolvedOptions').hidden = false;
+        v19Scroll(document.querySelector('#searchFeedback'));
+        document.querySelector('.stuck-option').focus({ preventScroll: true });
+      });
+      document.querySelectorAll('.stuck-option').forEach(option => {
+        option.addEventListener('click', () => {
+          const reason = option.dataset.reason;
+          if (reason === 'ask' || !v19Current || !v19Current.set) { v19ShowDraft(reason); return; }
+          const next = v19Current.set.refine[reason].q;
+          if (next === v19Current.query) { v19ShowDraft(reason); return; }
+          v19Search(next);
+        });
+      });
+      document.querySelector('#copyAskBtn').addEventListener('click', () => {
+        const text = document.querySelector('#askText');
+        const label = document.querySelector('#copyLabel');
+        const done = ok => {
+          label.classList.add('is-swapping');
+          window.clearTimeout(v19CopyTimer);
+          v19CopyTimer = window.setTimeout(() => {
+            label.textContent = ok ? '已复制，去知乎粘贴' : '请手动全选复制';
+            label.classList.remove('is-swapping');
+            v19CopyTimer = window.setTimeout(() => {
+              label.classList.add('is-swapping');
+              v19CopyTimer = window.setTimeout(() => { label.textContent = '复制提问草稿'; label.classList.remove('is-swapping'); }, 160);
+            }, 2000);
+          }, 160);
+        };
+        const fallback = () => {
+          text.focus();
+          text.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (_) {}
+          done(ok);
+        };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text.value).then(() => done(true), fallback);
+        else fallback();
       });
     })();
   </script>
